@@ -105,8 +105,8 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
 - All four coils take their supply (VCOIL) through Q5 (AO3401A), which
   conducts only while the bus E_STOP line (J1.6) is high: E_STOP feeds
   U2 (SN74LVC1G17 Schmitt buffer) through R13 (1 k), with R14 (100 k)
-  pulling it low. E_STOP low or unwired turns every coil off, whatever
-  the firmware does.
+  pulling it low. With JP1 open, E_STOP low or unwired turns every coil
+  off, whatever the firmware does.
 - D2 reads the buffered line (ESTOP_SNS, high = run) through R15. It
   is an input only: do not enable INPUT_PULLUP, and the firmware
   cannot drive the bus line.
