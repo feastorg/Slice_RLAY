@@ -69,8 +69,12 @@ in hardware.
   board edge and the mounting-hole keep-outs (reinforced); 3.0 mm
   between channels (basic), so the four channels may sit on different
   circuits or legs; 1.5 mm within a channel.
-- Contact tracks: 1.5 mm on both copper layers, sized for 5 A at a
-  10 C rise on 1 oz copper (IPC-2221).
+- Contact tracks: each contact path is two 1.5 mm tracks in parallel,
+  one on each copper layer, joined at the relay and terminal pins. On
+  1 oz outer copper (IPC-2221B, 6.2, Figure 6-4), 5 A at a 10 C rise
+  needs 2.77 mm; the 3.0 mm pair carries the 5 A NO current at about
+  an 8.7 C rise. One 1.5 mm track alone carries 3.2 A at 10 C, so the
+  3 A NC path needs only one layer (8.6 C).
 
 ## Connections
 
@@ -84,7 +88,11 @@ inputs J2 sit on the bottom edge, away from the mains terminals.
 | J5 | 1 / 2 / 3 | NC / NO / IN | relay 3 |
 | J6 | 1 / 2 / 3 | NC / NO / IN | relay 4 |
 | J2 | 1 / 2 / 3 / 4 | F_1 / F_2 / F_3 / F_4 | analog inputs 1-4 (SELV only) |
-| J7 | 1-4 | GND / +5V / SDA / SCL | Qwiic (JST SH) I2C |
+| J7 | 1-4 | GND / +5V / SDA / SCL | 5 V I2C (JST-SH) |
+
+J7 is a 4-pin JST-SH with the Qwiic pin order, but it is not 3.3 V
+Qwiic: its supply pin is +5V and SDA/SCL swing to 5 V. Plug in only
+5 V I2C devices, or put a level shifter between J7 and a 3.3 V module.
 
 Each analog input runs F_n -> trimmer RV1-RV4 (10 k, the divider) ->
 1 k (R9-R12) -> Nano A0-A3, with a BAT54S at the Nano pin clamping it
@@ -96,34 +104,42 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
   resistors R1-R4, 100 k pull-downs R5-R8, flyback diodes D6-D9.
 - All four coils take their supply (VCOIL) through Q5 (AO3401A), which
   conducts only while the bus E_STOP line (J1.6) is high: E_STOP feeds
-  U2 (SN74LVC1G17 Schmitt buffer) through R13 (1 k), with R14 (1 M)
+  U2 (SN74LVC1G17 Schmitt buffer) through R13 (1 k), with R14 (100 k)
   pulling it low. E_STOP low or unwired turns every coil off, whatever
   the firmware does.
 - D2 reads the buffered line (ESTOP_SNS, high = run) through R15. It
   is an input only: do not enable INPUT_PULLUP, and the firmware
   cannot drive the bus line.
 - JP1 (BENCH, open by default) pulls the line high through R17 (10 k)
-  for use off the loaf; leave it open in a loaf.
+  for use off the loaf; leave it open in a loaf (the silk beside it
+  reads OPEN IN LOAF). Closed, it pulls the shared bus E_STOP line up
+  through R17 and R13 (11 k), so one bridged slice makes an open bus
+  line read high on every slice in the loaf.
 
-## Using a relay channel as a heater enable
+## Using a relay channel with a heater
 
-The heater stack is Slice_HEAT driving an external solid-state relay
-for AC heaters; RLAY is the only board that carries mains. Wire an RLAY
-contact in series with the SSR's load circuit as the enable and E-stop
+Two BREAD slices drive heaters. Slice_HEAT switches DC heaters with
+MOSFETs. Slice_RLHT (G3) switches AC heaters on the board. RLAY and RLHT
+are the only slices that carry mains, and both need the printed mains
+case variant: a tool-secured cover, strain relief and a warning label.
+
+An RLAY channel fits in series with a heater as the enable and E-stop
 disconnect:
 
-    L (fused) -> RLAY IN (COM) -> RLAY NO -> SSR load terminal -> heater -> N
+    L (fused) -> RLAY IN (COM) -> RLAY NO -> heater switch -> heater -> N
 
 - Use the NO contact (5 A at 250 VAC). For a heater above 5 A, let the
   RLAY contact switch the coil of a contactor rated for the heater.
-- HEAT drives the SSR's DC control input; the SSR switches the heater
-  from cycle to cycle. The RLAY contact opens the line when the bus
+- The heater switch (an RLHT channel or an external SSR) switches the
+  heater under PID. The RLAY contact opens the line when the bus
   E-stop drops or the firmware releases the channel, and it is the
-  disconnect that still works if the SSR fails short.
+  disconnect that still works if the heater switch fails short.
 - Switch the line (L), not neutral, and fuse it ahead of the relay.
-- Close the RLAY channel before HEAT starts switching and open it
-  only after HEAT has stopped, so the relay makes and breaks no load
+- Close the RLAY channel before the heater switch starts and open it
+  only after it has stopped, so the relay makes and breaks no load
   current in normal use.
+- Give every heater its own thermal cutoff in its power path, and use
+  ungrounded-junction thermocouples on a mains heater.
 
 ## Warnings
 
