@@ -2,7 +2,7 @@
 schema_version: '2.0'
 id: slice-rlay
 name: 4-Channel Relay
-summary: 4-channel optocoupler-isolated relay slice with analog feedback inputs.
+summary: 4-channel relay slice (250 VAC contacts) with analog feedback inputs.
 category: actuation
 status: development
 hardware:
@@ -24,4 +24,3 @@ metadata:
   - relay
   - switching
   - analog-input
-  - optocoupler
