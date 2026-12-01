@@ -8695,7 +8695,7 @@
 		(at 150.198 136.4 180)
 		(descr "JST SH series connector, SM04B-SRSS-TB (http://www.jst-mfg.com/product/pdf/eng/eSH.pdf), generated with kicad-footprint-generator")
 		(tags "connector JST SH horizontal")
-		(property "Reference" "J1"
+		(property "Reference" "J7"
 			(at 0.01 -1.7 0)
 			(layer "B.SilkS")
 			(uuid "0c3a3bd3-d469-46b7-bf23-3477550408e8")
@@ -8746,7 +8746,8 @@
 			)
 		)
 		(property ki_fp_filters "Connector*:*_1x??_*")
-		(sheetname "Root")
+		(path "/e2102198-b185-49db-b55d-c49a9ac80994")
+		(sheetname "/")
 		(sheetfile "BREAD_Slice.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
