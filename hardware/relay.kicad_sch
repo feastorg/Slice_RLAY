@@ -1258,7 +1258,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Coil drive: G5Q-1 5 VDC coil 80 mA, 63 ohm\n(Omron G5Q, Cat. No. J155-E1-14, p.2).\n\nQ: AO3400A, VGS(th) 0.65-1.45 V, RDS(on) < 32 mohm at VGS 4.5 V\n(AOS AO3400A, Rev 3.1, pp.1-2): 80 mA x 32 mohm = 2.6 mV.\n\nGate R 180 ohm: gate-charge peak 5 V / 180 ohm = 28 mA from the pin.\nPull-down 100k holds Q off while the Nano is in reset.\nD: flyback across the coil.\n\nMains barrier: the relay, 4,000 VAC coil to contacts,\nreinforced at 250 V (Cat. No. J155-E1-14, pp.3, 5)."
+	(text "Coil drive: G5Q-1 5 VDC coil 80 mA, 63 ohm\n(Omron G5Q, Cat. No. J155-E1-14, p.2).\n\nQ: AO3400A, VGS(th) 0.65-1.45 V, RDS(on) < 32 mohm at VGS 4.5 V\n(AOS AO3400A, Rev 3.1, pp.1-2): 80 mA x 32 mohm = 2.6 mV.\n\nGate R 180 ohm: gate-charge peak 5 V / 180 ohm = 28 mA from the pin.\nPull-down 100k holds Q off while the Nano is in reset.\nD: flyback across the coil.\nVCOIL: +5V switched by the E-stop gate (root sheet);\nE_STOP low or unwired turns every coil off.\n\nMains barrier: the relay, 4,000 VAC coil to contacts,\nreinforced at 250 V (Cat. No. J155-E1-14, pp.3, 5)."
 		(exclude_from_sim no)
 		(at 152.4 102.87 0)
 		(effects
@@ -1564,39 +1564,18 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 144.78 54.61 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "70fa34c3-081d-4b0f-98ba-5954e8e3ae1b")
-		(property "Reference" "#PWR029"
-			(at 144.78 58.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(global_label "VCOIL"
+		(shape passive)
+		(at 144.78 54.61 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify left)
 		)
-		(property "Value" "+5V"
-			(at 145.161 50.2158 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
+		(uuid "158f34ac-b4be-45bc-8adb-327c2124e6f2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 144.78 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -1605,51 +1584,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 144.78 54.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 144.78 54.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "bde9bf0a-0961-4991-923d-40b5b90fd19f")
-		)
-		(instances
-			(project "BREAD_Slice"
-				(path "/66043bca-a260-4915-9fce-8a51d324c687/8f59afdc-92bc-4963-a20c-70846ea17764"
-					(reference "#PWR029")
-					(unit 1)
-				)
-				(path "/66043bca-a260-4915-9fce-8a51d324c687/b9db80e2-f72b-4f99-aaab-326ee1ac6c8c"
-					(reference "#PWR026")
-					(unit 1)
-				)
-				(path "/66043bca-a260-4915-9fce-8a51d324c687/ef5264c1-9ff0-4631-9d8a-028757371869"
-					(reference "#PWR023")
-					(unit 1)
-				)
-				(path "/66043bca-a260-4915-9fce-8a51d324c687/f28cb47c-42cc-4288-a9dc-34f5a078f400"
-					(reference "#PWR032")
-					(unit 1)
-				)
+				(justify left)
 			)
 		)
 	)
@@ -2227,7 +2162,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 			(at 132.08 90.17 0)
 			(hide yes)
 			(show_name no)
