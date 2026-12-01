@@ -10372,7 +10372,7 @@
 	)
 	(polyline
 		(pts
-			(xy 78.74 135.89) (xy 193.04 135.89)
+			(xy 78.74 135.89) (xy 175.26 135.89)
 		)
 		(stroke
 			(width 0)
@@ -10382,7 +10382,7 @@
 	)
 	(polyline
 		(pts
-			(xy 193.04 135.89) (xy 193.04 196.85)
+			(xy 175.26 135.89) (xy 175.26 196.85)
 		)
 		(stroke
 			(width 0)
@@ -10392,7 +10392,7 @@
 	)
 	(polyline
 		(pts
-			(xy 193.04 196.85) (xy 78.74 196.85)
+			(xy 175.26 196.85) (xy 78.74 196.85)
 		)
 		(stroke
 			(width 0)
@@ -12021,7 +12021,7 @@
 	)
 	(wire
 		(pts
-			(xy 163.83 165.1) (xy 170.18 165.1)
+			(xy 163.83 165.1) (xy 166.37 165.1)
 		)
 		(stroke
 			(width 0)
@@ -12031,7 +12031,7 @@
 	)
 	(global_label "VCOIL"
 		(shape passive)
-		(at 170.18 165.1 0)
+		(at 166.37 165.1 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12041,7 +12041,7 @@
 		)
 		(uuid "effc4c54-f581-4310-8d59-01dec37955ea")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 170.18 165.1 0)
+			(at 166.37 165.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12053,7 +12053,7 @@
 			)
 		)
 	)
-	(text "E_STOP (J1.6, bus): high = run. Low or unwired = every coil off, whatever the firmware does:\nR14 holds the U2 input low, Q6 turns off, R16 pulls the Q5 gate to +5V and Q5 cuts VCOIL,\nthe coil supply of all four relays.\nU2 SN74LVC1G17 at VCC 4.5 V: VT+ 2.19-2.74 V (TI SCES351Y, p.6).\nQ5 AO3401A: RDS(on) < 60 mohm at VGS -4.5 V (AOS AO3401A Rev 3.1, p.1): 4 coils x 80 mA = 320 mA, 19 mV.\nJP1 BENCH: close only off the loaf (pulls the line up through R17).\nD2 reads ESTOP_SNS through R15, as an input (no INPUT_PULLUP); firmware cannot drive the bus line."
+	(text "E_STOP (J1.6, bus): high = run. Low or unwired = every coil off, whatever the firmware\ndoes: R14 holds the U2 input low, Q6 turns off, R16 pulls the Q5 gate to +5V and Q5\ncuts VCOIL, the coil supply of all four relays.\nU2 SN74LVC1G17 at VCC 4.5 V: VT+ 2.19-2.74 V (TI SCES351Y, p.6).\nQ5 AO3401A: RDS(on) < 60 mohm at VGS -4.5 V (AOS AO3401A Rev 3.1, p.1);\n4 coils x 80 mA = 320 mA, 19 mV.\nJP1 BENCH: close only off the loaf (pulls the line up through R17).\nD2 reads ESTOP_SNS through R15, as an input (no INPUT_PULLUP); firmware cannot\ndrive the bus line."
 		(exclude_from_sim no)
 		(at 81.28 195.58 0)
 		(effects
