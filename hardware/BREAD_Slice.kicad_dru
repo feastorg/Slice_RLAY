@@ -9,13 +9,14 @@
 #     reinforced insulation takes the next step up (6.0 kV)
 #   slide 17, Table F.4, group III, PD2: 1.25 mm at 63 V, 4.0 mm at
 #     400 V (the slide shows no 250 V row); a straight line between
-#     them gives 2.78 mm basic at 250 V, x2 = 5.56 mm reinforced
+#     them gives 2.776 mm basic at 250 V, x2 = 5.552 mm (5.55 mm)
+#     reinforced
 # The Mains net class (pattern /Relay*/*) sets 1.5 mm within one
 # channel (functional insulation, a design choice).
 
 # Mains to SELV (GND, +5V, the bus, the Nano, J2, the F_n inputs):
 # reinforced. 5.6 mm covers both the 5.5 mm clearance (slide 16) and
-# the 5.56 mm creepage read off slide 17 above.
+# the 5.55 mm creepage read off slide 17 above.
 (rule "mains to SELV clearance"
 	(condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
 	(constraint clearance (min 5.6mm)))
@@ -38,6 +39,9 @@
 
 # Channel to channel: basic, 3.0 mm (Table F.2, 4 kV, PD2). The four
 # channels may sit on different circuits or legs.
+# The channel 1 rule is shadowed: KiCad applies the later matching
+# rule, so pairs involving channel 1 report under the channel 2-4
+# rules. Every pair is still held at 3.0 mm.
 (rule "mains channel 1 to other channels"
 	(condition "A.NetName == '/Relay1/*' && B.NetClass == 'Mains' && B.NetName != '/Relay1/*'")
 	(constraint clearance (min 3.0mm)))
@@ -55,7 +59,8 @@
 	(constraint clearance (min 3.0mm)))
 
 # K4 sits beside the Nano (its coil end cannot move left) and J6's pins
-# stay 5.6 mm from the front edge, so their courtyards overlap 0.68 mm.
+# stay 5.6 mm from the front edge, so their courtyards overlap 0.45 mm
+# (K4's F.CrtYd ends at x 181.00, J6's starts at 180.55).
 # The bodies clear: a G5Q is 20.0 mm long (average), 20.3 mm max, and
 # ends 1.04 mm past pin 3 on average (Omron G5Q, Cat. No. J155-E1-14,
 # p.4); J6's housing starts 4.6 mm behind its pins (KiCad 3D model; the
