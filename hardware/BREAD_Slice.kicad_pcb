@@ -4417,7 +4417,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1k 0.5W"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(uuid "a29c2a90-189b-4a41-aa1f-269ddfe28611")
@@ -4425,6 +4425,17 @@
 				(font
 					(size 1 1)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "Power" "0.5 W min, 1206 anti-surge or high-power thick film: at 24 V in with the wiper at the top, (24 - 5.4)^2 / 1k = 0.35 W"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8eea5fed-20b5-42c8-9094-e22a68ac0a11")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -5262,7 +5273,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1k 0.5W"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(uuid "ab6aef38-eb5e-4e8d-83fe-20440f4581a8")
@@ -5270,6 +5281,17 @@
 				(font
 					(size 1 1)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "Power" "0.5 W min, 1206 anti-surge or high-power thick film: at 24 V in with the wiper at the top, (24 - 5.4)^2 / 1k = 0.35 W"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "722ea94c-4621-4603-bdac-02f9fa0dd7f7")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -5641,7 +5663,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1k 0.5W"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(uuid "bbcd82d2-b54d-420b-8d0a-1e4e4386c64a")
@@ -5649,6 +5671,17 @@
 				(font
 					(size 1 1)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "Power" "0.5 W min, 1206 anti-surge or high-power thick film: at 24 V in with the wiper at the top, (24 - 5.4)^2 / 1k = 0.35 W"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "38b410c1-b624-430e-838b-34d37f1ea202")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -6226,7 +6259,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1k 0.5W"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(uuid "b0cb7120-35e5-4143-828e-2259addddc00")
@@ -6234,6 +6267,17 @@
 				(font
 					(size 1 1)
 					(thickness 0.15)
+				)
+			)
+		)
+		(property "Power" "0.5 W min, 1206 anti-surge or high-power thick film: at 24 V in with the wiper at the top, (24 - 5.4)^2 / 1k = 0.35 W"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "81a819a1-4253-4af3-a632-a161f026561e")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 			)
 		)

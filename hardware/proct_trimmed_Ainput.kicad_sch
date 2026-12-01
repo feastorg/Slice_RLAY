@@ -1326,8 +1326,19 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "1k 0.5W"
 			(at 119.38 86.36 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Power" "0.5 W min, 1206 anti-surge or high-power thick film: at 24 V in with the wiper at the top, (24 - 5.4)^2 / 1k = 0.35 W"
+			(at 119.38 83.82 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
