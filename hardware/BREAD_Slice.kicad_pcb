@@ -13800,13 +13800,13 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "D5"
-			(at 2.53 -1.25 0)
+			(at -0.5 -2.24 0)
 			(layer "B.SilkS")
 			(uuid "91cd0c3b-9556-43fb-afc7-31781324c652")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 0.8 0.8)
+					(thickness 0.12)
 				)
 				(justify mirror)
 			)
@@ -15482,7 +15482,7 @@
 		(descr "SOT, 3 Pin (JEDEC TO-236 Var AB https://www.jedec.org/document_search?search_api_views_fulltext=TO-236)")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "D4"
-			(at 0.75 -3.55 0)
+			(at 0 -3.56 0)
 			(layer "B.SilkS")
 			(uuid "305b524c-13a4-4bf8-bd89-c8be2b107059")
 			(effects
