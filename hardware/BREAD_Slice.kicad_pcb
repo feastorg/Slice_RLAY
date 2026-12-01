@@ -17727,6 +17727,17 @@
 			)
 		)
 	)
+	(gr_text "OPEN IN LOAF"
+		(at 131.27 82.9 90)
+		(layer "F.SilkS")
+		(uuid "68c30840-a8ce-4a42-8c5d-ce47eff57f60")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
 	(gr_text "GND"
 		(at 128.286 88.25 0)
 		(layer "F.SilkS")
@@ -18080,7 +18091,7 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "I2C"
+	(gr_text "5V I2C"
 		(at 150.2 138.4 0)
 		(layer "B.SilkS")
 		(uuid "10380cfe-e55d-403a-942c-56768164c67f")
