@@ -12053,7 +12053,7 @@
 			)
 		)
 	)
-	(text "E_STOP (J1.6, bus): high = run. Low or unwired = every coil off, whatever the firmware\ndoes: R14 holds the U2 input low, Q6 turns off, R16 pulls the Q5 gate to +5V and Q5\ncuts VCOIL, the coil supply of all four relays. R14 100k x 5 uA max leakage = 0.5 V.\nU2 SN74LVC1G17 (TI SCES351Y, p.6): VT+ 2.19-2.74 V at 4.5 V, max 3.33 V at 5.5 V.\nQ5 AO3401A: RDS(on) < 60 mohm at VGS -4.5 V (AOS AO3401A Rev 3.1, p.1);\n4 coils x 80 mA = 320 mA, 19 mV.\nJP1 BENCH: close only off the loaf (pulls the line up through R17).\nD2 reads ESTOP_SNS through R15, as an input (no INPUT_PULLUP); firmware cannot\ndrive the bus line."
+	(text "E_STOP (J1.6, bus): high = run. Low or unwired = every coil off, whatever the firmware\ndoes: R14 holds the U2 input low, Q6 turns off, R16 pulls the Q5 gate to +5V and Q5\ncuts VCOIL, the coil supply of all four relays. R14 100k x 5 uA max leakage = 0.5 V.\nU2 SN74LVC1G17 (TI SCES351Y, p.6): VT+ 2.19-2.74 V at 4.5 V, max 3.33 V at 5.5 V.\nQ5 AO3401A: RDS(on) < 60 mohm at VGS -4.5 V (AOS AO3401A Rev 3.1, p.1);\n4 coils x 80 mA = 320 mA, 19 mV.\nJP1 BENCH: close only off the loaf (pulls the line up through R17).\nD2 reads ESTOP_SNS via R15 as an input (no INPUT_PULLUP); firmware cannot drive the bus."
 		(exclude_from_sim no)
 		(at 81.28 195.58 0)
 		(effects
