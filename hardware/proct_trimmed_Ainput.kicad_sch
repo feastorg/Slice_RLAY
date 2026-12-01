@@ -4,6 +4,12 @@
 	(generator_version "10.0")
 	(uuid "fdb6ee5d-adb0-4ef8-ac3c-9b56bec4700e")
 	(paper "A4")
+	(title_block
+		(title "BREAD Slice / 4-Channel Relay / SLC_RLAY")
+		(date "2026-11")
+		(rev "G3 r1")
+		(comment 1 "Analog input: divider pot, series R, BAT54S clamp")
+	)
 	(lib_symbols
 		(symbol "Device:R_Potentiometer"
 			(pin_names
