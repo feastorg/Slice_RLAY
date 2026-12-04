@@ -79,7 +79,7 @@ in hardware.
 ## Connections
 
 Mains wiring enters J3-J6 on the right-hand (front) edge. The analog
-inputs J2 sit on the bottom edge, away from the mains terminals.
+inputs J2 face the same edge, set back below J6.
 
 | Terminal | Pin | Signal | Use |
 |---|---|---|---|
