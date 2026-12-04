@@ -8809,6 +8809,7 @@
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x03")
 		(at 237.49 101.6 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8970,6 +8971,7 @@
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x03")
 		(at 237.49 127 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9726,6 +9728,7 @@
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x03")
 		(at 237.49 52.07 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10064,6 +10067,7 @@
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x03")
 		(at 237.49 77.47 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)

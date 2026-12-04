@@ -58,14 +58,28 @@
 	(condition "A.NetName == '/Relay4/*' && B.NetClass == 'Mains' && B.NetName != '/Relay4/*'")
 	(constraint clearance (min 3.0mm)))
 
-# K4 sits beside the Nano (its coil end cannot move left) and J6's pins
-# stay 5.6 mm from the front edge, so their courtyards overlap 0.45 mm
-# (K4's F.CrtYd ends at x 181.00, J6's starts at 180.55).
-# The bodies clear: a G5Q is 20.0 mm long (average), 20.3 mm max, and
-# ends 1.04 mm past pin 3 on average (Omron G5Q, Cat. No. J155-E1-14,
-# p.4); J6's housing starts 4.6 mm behind its pins (KiCad 3D model; the
-# Phoenix drawing is not in hand). Gap 0.93 mm on average, 0.63 mm with
-# the whole 0.3 mm tolerance at J6's end. Fit check on the first build.
+# K4 sits between the Nano and J6, which are fixed: the Nano by the
+# slice template, J6's pins by the 5.6 mm edge rule above. The row is
+# 1.03 mm too wide for the courtyards, so K4 sits midway and overlaps
+# both. The bodies clear. A G5Q is 20.0 mm long (average), 20.3 mm max,
+# and ends 1.18 mm past pin 1 and 1.04 mm past pin 3 on average (Omron
+# G5Q, Cat. No. J155-E1-14, p.4). The gaps below leave out assembly
+# tolerance. Fit check on the first build.
+# Any negative value turns KiCad's courtyard check off for the pair: the
+# numbers in the two rules record the overlap, they do not limit it.
+
+# K4's F.CrtYd ends at x 180.68, J6's starts at 179.99: 0.69 mm overlap.
+# J6's housing starts 5.2 mm behind its pins (Phoenix 1715734, p.6: 9.8
+# deep, 4.6 of it on the wire side). Gap 0.70 mm on average, 0.40 mm with
+# the whole 0.3 mm tolerance at J6's end.
 (rule "K4 beside J6"
 	(condition "A.Reference == 'K4' && B.Reference == 'J6'")
 	(constraint courtyard_clearance (min -0.7mm)))
+
+# K4's F.CrtYd starts at x 159.03, the Nano's ends at 159.36: 0.33 mm
+# overlap. The Nano board is 18.0 mm wide (Arduino A000005 datasheet,
+# p.12). Gap 0.57 mm on average, 0.27 mm with the whole 0.3 mm tolerance
+# at the Nano's end.
+(rule "K4 beside the Nano"
+	(condition "A.Reference == 'K4' && B.Reference == 'A1'")
+	(constraint courtyard_clearance (min -0.34mm)))

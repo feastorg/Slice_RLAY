@@ -83,10 +83,10 @@ inputs J2 face the same edge, set back below J6.
 
 | Terminal | Pin | Signal | Use |
 |---|---|---|---|
-| J3 | 1 / 2 / 3 | NC / NO / IN | relay 1: normally closed, normally open, common |
-| J4 | 1 / 2 / 3 | NC / NO / IN | relay 2 |
-| J5 | 1 / 2 / 3 | NC / NO / IN | relay 3 |
-| J6 | 1 / 2 / 3 | NC / NO / IN | relay 4 |
+| J3 | 1 / 2 / 3 | IN / NO / NC | relay 1: common, normally open, normally closed |
+| J4 | 1 / 2 / 3 | IN / NO / NC | relay 2 |
+| J5 | 1 / 2 / 3 | IN / NO / NC | relay 3 |
+| J6 | 1 / 2 / 3 | IN / NO / NC | relay 4 |
 | J2 | 1 / 2 / 3 / 4 | F_1 / F_2 / F_3 / F_4 | analog inputs 1-4 (SELV only) |
 | J7 | 1-4 | GND / +5V / SDA / SCL | 5 V I2C (JST-SH) |
 
