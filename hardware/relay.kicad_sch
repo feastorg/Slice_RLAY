@@ -1258,9 +1258,9 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Coil drive: G5Q-1 5 VDC coil 80 mA, 63 ohm\n(Omron G5Q, Cat. No. J155-E1-14, p.2).\n\nQ: AO3400A, VGS(th) 0.65-1.45 V, RDS(on) < 32 mohm at VGS 4.5 V\n(AOS AO3400A, Rev 3.1, pp.1-2): 80 mA x 32 mohm = 2.6 mV.\n\nGate R 180 ohm: gate-charge peak 5 V / 180 ohm = 28 mA from the pin.\nPull-down 100k holds Q off while the Nano is in reset.\nD: flyback across the coil.\nVCOIL: +5V switched by the E-stop gate (root sheet);\nE_STOP low or unwired turns every coil off.\n\nMains barrier: the relay, 4,000 VAC coil to contacts,\nreinforced at 250 V (Cat. No. J155-E1-14, pp.3, 5)."
+	(text "Coil drive: G5Q-1 5 VDC coil 80 mA, 63 ohm\n(Omron G5Q, Cat. No. J155-E1-14, p.2).\n\nQ: AO3400A, VGS(th) 0.65-1.45 V, RDS(on) < 32 mohm at VGS 4.5 V\n(AOS AO3400A, Rev 3.1, pp.1-2): 80 mA x 32 mohm = 2.6 mV.\n\nGate R 180 ohm: gate-charge peak 5 V / 180 ohm = 28 mA from the pin.\nPull-down 100k holds Q off while the Nano is in reset.\nD: SD1206S100S1R0 Schottky, 100 V 1 A, flyback across the coil\n(AVX TDS-GSA-0012 Rev 1, p.4).\nVCOIL: +5V switched by the E-stop gate (root sheet);\nE_STOP low or unwired turns every coil off.\n\nMains barrier: the relay, 4,000 VAC coil to contacts,\nreinforced at 250 V (Cat. No. J155-E1-14, pp.3, 5)."
 		(exclude_from_sim no)
-		(at 152.4 102.87 0)
+		(at 152.4 104.14 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1689,25 +1689,25 @@
 		(dnp no)
 		(uuid "a379a954-4bc4-4767-aaa7-b49dfef2b570")
 		(property "Reference" "D8"
-			(at 140.462 68.6816 90)
+			(at 136.398 68.6816 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
-		(property "Value" "D"
-			(at 140.462 70.993 90)
+		(property "Value" "SD1206S100S1R0"
+			(at 136.398 70.993 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_1206_3216Metric_Pad1.42x1.75mm_HandSolder"
@@ -1733,6 +1733,17 @@
 			)
 		)
 		(property "Description" "Diode"
+			(at 138.43 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "SD1206S100S1R0"
 			(at 138.43 69.85 0)
 			(hide yes)
 			(show_name no)

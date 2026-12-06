@@ -13508,7 +13508,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "D"
+		(property "Value" "SD1206S100S1R0"
 			(at 0 -1.82 90)
 			(layer "B.Fab")
 			(uuid "02912be8-6711-4a6a-86ce-331749c6146f")
@@ -13540,6 +13540,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "2c570287-292a-43a7-8bd7-b91a101e36d8")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SD1206S100S1R0"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "64743b89-f7b1-4f24-8047-94ffafcf385c")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14113,7 +14127,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "D"
+		(property "Value" "SD1206S100S1R0"
 			(at 0 -1.82 180)
 			(layer "B.Fab")
 			(uuid "288d3db7-2810-40a8-8a63-f71dac14c624")
@@ -14145,6 +14159,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "6389afad-bc7a-4007-89a2-9b1d61ce7dc1")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SD1206S100S1R0"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c9d61d6d-6bb9-4d03-9fab-19db36d223b1")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15795,7 +15823,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "D"
+		(property "Value" "SD1206S100S1R0"
 			(at 0 -1.82 90)
 			(layer "B.Fab")
 			(uuid "237c8e5e-7bc0-425e-9ad6-a314be568430")
@@ -15827,6 +15855,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "9c1694ed-b848-4ad7-9295-5b9114d85f89")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SD1206S100S1R0"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "16eb8e51-1a53-4543-af4d-ca22025e81d3")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -16172,7 +16214,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "D"
+		(property "Value" "SD1206S100S1R0"
 			(at 0 -1.82 90)
 			(layer "B.Fab")
 			(uuid "332d70a7-912d-4751-b15e-f1d98a64d6f0")
@@ -16204,6 +16246,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "8d582934-53b5-4895-8ec8-62889b56ef9c")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "MPN" "SD1206S100S1R0"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d601964c-0125-4146-96ac-fd944c8b0837")
 			(effects
 				(font
 					(size 1.27 1.27)
