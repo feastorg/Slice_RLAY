@@ -75,6 +75,11 @@ in hardware.
   needs 2.77 mm; the 3.0 mm pair carries the 5 A NO current at about
   an 8.7 C rise. One 1.5 mm track alone carries 3.2 A at 10 C, so the
   3 A NC path needs only one layer (8.6 C).
+- Channel 4: K4 stands upright beside the Nano, contacts toward K3, so
+  its NC and NO paths cross. NC runs on the bottom layer only (one
+  1.5 mm track) and NO on the top layer only, 2.8 mm wide (2.6 mm for
+  the last 1 mm into J6). At the relay's maximum size its body clears
+  the Nano by 5.8 mm and J6 by 5.2 mm.
 
 ## Connections
 
@@ -101,7 +106,8 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
 ## Coil drivers and E-stop
 
 - Q1-Q4 (AO3400A) sink each coil (80 mA at 5 V); 180 ohm gate
-  resistors R1-R4, 100 k pull-downs R5-R8, flyback diodes D6-D9.
+  resistors R1-R4, 100 k pull-downs R5-R8, flyback diodes D6-D9
+  (SD1206S100S1R0, 100 V 1 A Schottky).
 - All four coils take their supply (VCOIL) through Q5 (AO3401A), which
   conducts only while the bus E_STOP line (J1.6) is high: E_STOP feeds
   U2 (SN74LVC1G17 Schmitt buffer) through R13 (1 k), with R14 (100 k)
