@@ -5,8 +5,8 @@
 	(uuid "3fae72dc-5800-4445-aeb0-59da1344178b")
 	(paper "A4")
 	(title_block
-		(title "BREAD Slice / 4-Channel Relay / SLC_RLAY")
-		(date "2026-11")
+		(title "SLC_RLAY G3 r1")
+		(date "2026-12")
 		(rev "G3 r1")
 		(comment 1 "Relay channel: MOSFET coil driver, G5Q-1 SPDT")
 	)

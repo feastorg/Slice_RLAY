@@ -5,8 +5,8 @@
 	(uuid "fdb6ee5d-adb0-4ef8-ac3c-9b56bec4700e")
 	(paper "A4")
 	(title_block
-		(title "BREAD Slice / 4-Channel Relay / SLC_RLAY")
-		(date "2026-11")
+		(title "SLC_RLAY G3 r1")
+		(date "2026-12")
 		(rev "G3 r1")
 		(comment 1 "Analog input: divider pot, series R, BAT54S clamp")
 	)
