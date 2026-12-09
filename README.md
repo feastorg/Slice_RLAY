@@ -10,7 +10,7 @@ in hardware.
 **Board:** S, 70 × 100 mm · **MCU:** Arduino Nano, socketed ·
 **Generation:** G3 · details in [`slice.yaml`](slice.yaml)
 
-**Site:** [schematic, board renders, fab outputs and case](https://feastorg.github.io/Slice_RLAY/)
+**Site:** [schematic, board renders, fab outputs and case](https://feastorg.github.io/hardware/Slice_RLAY/)
 
 **Safety:** J3–J6 switch up to 250 VAC, 5 A per channel on NO and 3 A
 on NC (resistive); read [the warnings](#warnings) before wiring.
