@@ -1699,7 +1699,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SD1206S100S1R0"
+		(property "Value" "CD4148WP"
 			(at 136.398 70.993 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1743,7 +1743,18 @@
 				)
 			)
 		)
-		(property "MPN" "SD1206S100S1R0"
+		(property "MPN" "CD4148WP"
+			(at 138.43 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C109000"
 			(at 138.43 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -1845,6 +1856,28 @@
 				)
 			)
 		)
+		(property "MPN" "1206W4F1800T5E"
+			(at 119.38 88.138 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17924"
+			(at 119.38 88.138 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 119.38 86.36 0)
 			(hide yes)
@@ -1928,6 +1961,30 @@
 			)
 		)
 		(property "Footprint" "Relay_THT:Relay_SPDT_Omron-G5Q-1"
+			(at 167.64 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "G5Q-1 DC5"
+			(at 167.64 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 167.64 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -2088,6 +2145,28 @@
 				)
 			)
 		)
+		(property "MPN" "AO3400A"
+			(at 142.24 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C20917"
+			(at 142.24 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" "https://www.aosmd.com/res/datasheets/AO3400A.pdf"
 			(at 142.24 86.36 0)
 			(hide yes)
@@ -2174,6 +2253,28 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 132.08 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0805W8F1003T5E"
+			(at 132.08 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C149504"
 			(at 132.08 90.17 0)
 			(hide yes)
 			(show_name no)

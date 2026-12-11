@@ -96,12 +96,14 @@ requires of a G3 board.
 
 - Q1-Q4 (AO3400A) sink each coil (80 mA at 5 V); 180 ohm gate
   resistors R1-R4, 100 k pull-downs R5-R8, flyback diodes D6-D9
-  (SD1206S100S1R0, 100 V 1 A Schottky).
+  (CD4148WP, 75 V 150 mA switching diode).
 - All four coils take their supply (VCOIL) through Q5 (AO3401A), which
   conducts only while the bus E_STOP line (J1.6) is high: E_STOP feeds
-  U2 (SN74LVC1G17 Schmitt buffer) through R13 (1 k), with R14 (100 k)
-  pulling it low. With JP1 open, E_STOP low or unwired turns every coil
-  off, whatever the firmware does.
+  U2 (74LVC1G17 Schmitt buffer) through R13 (1 k), with R14 (100 k)
+  pulling it low. U2's output drives Q6 (AO3400A), which pulls Q5's gate
+  low against R16 (10 k) to +5V; with U2 low, Q6 and Q5 are off. With
+  JP1 open, E_STOP low or unwired turns every coil off, whatever the
+  firmware does.
 - D2 reads the buffered line (ESTOP_SNS, high = run) through R15. It
   is an input only: do not enable INPUT_PULLUP, and the firmware
   cannot drive the bus line.
