@@ -31,7 +31,7 @@ $(warning source stamp not computed (is INFRA=$(INFRA) a bread-infra clone?); th
 SOURCE_STAMP:=UNSTAMPED
 endif
 endif
-# Exported for pcb_fab's check that the stamp reached the panel.
+# Exported for pcb_fab's check that the stamp reached the panel, and for its order sheet.
 export SOURCE_STAMP
 # The panel run's KiBot config: config.kibot.yaml with the board's JLC rotations and origins (jlc_align.py).
 JLC_ALIGN=$(OUT_DIR)/jlc_align.kibot.yaml
@@ -58,6 +58,7 @@ sch_fab:
 # It starts by checking every JLC part against JLC's own footprint (jlc_align.py): it fails on a part
 # not yet checked or not aligned, and writes the alignment report, the panel run's rotation rules and the
 # hand-assembly list.
+# It ends with the order sheet (jlc_order.py), which also renames the Gerber zip when the stamp is no commit.
 pcb_fab:
 	python3 $(INFRA)/scripts/jlc_align.py check .. --kibot $(JLC_ALIGN) \
 		--report $(OUT_DIR)/JLC/$(BOARD)_JLC_alignment.csv --hand $(OUT_DIR)/JLC/$(BOARD)_hand_assembly.csv
@@ -70,6 +71,7 @@ pcb_fab:
 			"outline, so make room for the longest stamp (a pull request or +dirty one)" >&2; exit 1; fi
 	$(KIBOT) $(PANEL_OPS) -c $(JLC_ALIGN) -e $(PRJ_SCH) -b $(PANEL_PCB) -d $(OUT_DIR) \
 		jlc_zip jlc_cpl jlc_panel_top jlc_panel_bottom
+	python3 $(INFRA)/scripts/jlc_order.py .. --out $(OUT_DIR) --board $(BOARD)
 
 erc_and_fab:
 	$(KIBOT) $(EXTRA_OPS) -e $(PRJ_SCH) -b $(PRJ_PCB) -d $(OUT_DIR) \
