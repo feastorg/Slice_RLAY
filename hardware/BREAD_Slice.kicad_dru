@@ -68,3 +68,10 @@
 # 3.2 A at a 10 C rise against its 3 A rating. NO runs on F.Cu only,
 # 2.8 mm wide: 5 A at a 10 C rise needs 2.77 mm (IPC-2221B, 6.2,
 # Figure 6-4). The other contact paths are 1.5 mm on both layers.
+
+# The bus socket sits on the bus edge by design, so its silk outline reaches the board edge
+# (bread-infra #83). Only that footprint's silk, and only against the board edge.
+(rule "bus socket silk at the bus edge"
+	(constraint silk_clearance)
+	(severity ignore)
+	(condition "A.memberOfFootprint('Connector_PinSocket_2.54mm:PinSocket_1x10_P2.54mm_Horizontal') && B.Layer == 'Edge.Cuts'"))
