@@ -1,5 +1,5 @@
-# slice.yaml: BREAD Slice manifest, schema 2.2 (bread-infra spec/slice/slice-manifest-spec.md)
-schema_version: '2.2'
+# slice.yaml: BREAD Slice manifest, schema 2.3 (bread-infra spec/slice/slice-manifest-spec.md)
+schema_version: '2.3'
 id: slice-rlay
 name: 4-Channel Relay
 summary: 4-channel relay slice (250 VAC contacts) with analog feedback inputs.
@@ -17,6 +17,11 @@ hardware:
   mcu:
     form_factor: nano
   core: v1
+  heights:
+    K1: 15.8
+    K2: 15.8
+    K3: 15.8
+    K4: 15.8
 interfaces:
   host:
     address_default: null
