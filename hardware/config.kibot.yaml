@@ -206,13 +206,13 @@ outputs:
             space: 2
           tabs:
             type: spacing
-            width: 3
+            width: 5
             spacing: 25
           # Holes tangent to the board edge, so the board's outline stays as drawn.
           cuts:
             type: mousebites
             drill: 0.5
-            spacing: 0.8
+            spacing: 0.7
             offset: -0.25
           # 3 per side, on the rails: KiKit puts them on both sides, at three of the four corners.
           fiducials:
