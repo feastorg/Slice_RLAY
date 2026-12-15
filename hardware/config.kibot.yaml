@@ -202,17 +202,17 @@ outputs:
           # edge (spec/slice/formats.yaml, "Board frame"). No rail on the bus or front edge.
           framing:
             type: railstb
-            width: 5
+            width: 5.5
             space: 2
           tabs:
             type: spacing
-            width: 5
+            width: 5.5
             spacing: 25
           # Holes tangent to the board edge, so the board's outline stays as drawn.
           cuts:
             type: mousebites
             drill: 0.5
-            spacing: 0.7
+            spacing: 0.75
             offset: -0.25
           # 3 per side, on the rails: KiKit puts them on both sides, at three of the four corners.
           fiducials:
