@@ -7,10 +7,15 @@ import:
 
 preflight:
   # The silkscreen's ${SOURCE_STAMP}: the repo, revision and commit this build is from (scripts/source_stamp.py).
-  # hardware/Makefile passes it with -E; quoted here because it holds spaces.
+  # A board too narrow for it on one line prints ${SOURCE_STAMP_PATH} and ${SOURCE_STAMP_REV} instead: the repo,
+  # then the revision and commit. hardware/Makefile passes all three with -E; quoted here because they hold spaces.
   set_text_variables:
     - name: SOURCE_STAMP
       text: "@SOURCE_STAMP@"
+    - name: SOURCE_STAMP_PATH
+      text: "@SOURCE_STAMP_PATH@"
+    - name: SOURCE_STAMP_REV
+      text: "@SOURCE_STAMP_REV@"
   erc: true
   drc:
     schematic_parity: true
@@ -381,3 +386,5 @@ outputs:
 definitions:
   BOARD: "%f"
   SOURCE_STAMP: "UNSTAMPED"
+  SOURCE_STAMP_PATH: "UNSTAMPED"
+  SOURCE_STAMP_REV: "UNSTAMPED"

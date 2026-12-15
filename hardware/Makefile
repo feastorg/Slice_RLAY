@@ -14,11 +14,11 @@ DEBUG?=
 OUT_DIR=Generated
 # The board's name for the JLC files: the GitHub repo in CI, else the folder above hardware/.
 BOARD?=$(or $(notdir $(GITHUB_REPOSITORY)),$(notdir $(patsubst %/,%,$(dir $(CURDIR)))))
-EXTRA_OPS=--banner -1 --log $(OUT_DIR)/kibot.log -E BOARD=$(BOARD) -E "SOURCE_STAMP=$(SOURCE_STAMP)" $(DEBUG)
+EXTRA_OPS=--banner -1 --log $(OUT_DIR)/kibot.log -E BOARD=$(BOARD) -E "SOURCE_STAMP=$(SOURCE_STAMP)" -E "SOURCE_STAMP_PATH=$(SOURCE_STAMP_PATH)" -E "SOURCE_STAMP_REV=$(SOURCE_STAMP_REV)" $(DEBUG)
 # The JLC panel's PCB, made by the jlc_panel output, and the options for the KiBot run on it: its own log, and
 # no preflights (ERC and DRC are for the board, and the first run did them).
 PANEL_PCB=$(OUT_DIR)/Panel/$(BOARD)_panel.kicad_pcb
-PANEL_OPS=--banner -1 --log $(OUT_DIR)/kibot_panel.log -E BOARD=$(BOARD) -E "SOURCE_STAMP=$(SOURCE_STAMP)" $(DEBUG) -s all
+PANEL_OPS=--banner -1 --log $(OUT_DIR)/kibot_panel.log -E BOARD=$(BOARD) -E "SOURCE_STAMP=$(SOURCE_STAMP)" -E "SOURCE_STAMP_PATH=$(SOURCE_STAMP_PATH)" -E "SOURCE_STAMP_REV=$(SOURCE_STAMP_REV)" $(DEBUG) -s all
 # bread-infra, for scripts/jlc_align.py and its table: CI checks it out beside the board as _bread-infra.
 # For a local run, point it at a bread-infra clone: make pcb_fab INFRA=../../bread-infra
 INFRA?=../_bread-infra
@@ -31,8 +31,12 @@ $(warning source stamp not computed (is INFRA=$(INFRA) a bread-infra clone?); th
 SOURCE_STAMP:=UNSTAMPED
 endif
 endif
-# Exported for pcb_fab's check that the stamp reached the panel, and for its order sheet.
-export SOURCE_STAMP
+# The stamp in two runs, for a board too narrow for one line (OpenHPID decision 14): the repo, then the revision
+# and commit. A board prints ${SOURCE_STAMP}, or ${SOURCE_STAMP_PATH} and ${SOURCE_STAMP_REV}, apart if need be.
+SOURCE_STAMP_PATH:=$(or $(firstword $(SOURCE_STAMP)),UNSTAMPED)
+SOURCE_STAMP_REV:=$(or $(wordlist 2,$(words $(SOURCE_STAMP)),$(SOURCE_STAMP)),UNSTAMPED)
+# Exported for pcb_fab's check that the stamp reached the panel (source_stamp.py --on-panel) and its order sheet.
+export SOURCE_STAMP SOURCE_STAMP_PATH SOURCE_STAMP_REV
 # The panel run's KiBot config: config.kibot.yaml with the board's JLC rotations and origins (jlc_align.py).
 JLC_ALIGN=$(OUT_DIR)/jlc_align.kibot.yaml
 PRJ_SCH=BREAD_Slice.kicad_sch
@@ -66,9 +70,7 @@ pcb_fab:
 		print_pcb gerbers excellon_drill gerber_drills position \
 		board_top_png board_bottom_png \
 		jlc_bom jlc_panel
-	@if grep -qF '$${SOURCE_STAMP}' $(PRJ_PCB) && ! grep -qF -- "$$SOURCE_STAMP" $(PANEL_PCB); then \
-		echo "pcb_fab: the source stamp is not on the JLC panel: KiKit drops a text that crosses the board" \
-			"outline, so make room for the longest stamp (a pull request or +dirty one)" >&2; exit 1; fi
+	python3 $(INFRA)/scripts/source_stamp.py --on-panel $(PRJ_PCB) $(PANEL_PCB)
 	$(KIBOT) $(PANEL_OPS) -c $(JLC_ALIGN) -e $(PRJ_SCH) -b $(PANEL_PCB) -d $(OUT_DIR) \
 		jlc_zip jlc_cpl jlc_panel_top jlc_panel_bottom
 	python3 $(INFRA)/scripts/jlc_order.py .. --out $(OUT_DIR) --board $(BOARD)
