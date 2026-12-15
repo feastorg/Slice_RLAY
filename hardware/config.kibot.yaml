@@ -202,7 +202,7 @@ outputs:
           # edge (spec/slice/formats.yaml, "Board frame"). No rail on the bus or front edge.
           framing:
             type: railstb
-            width: 5.5
+            width: 5
             space: 2
           tabs:
             type: spacing
