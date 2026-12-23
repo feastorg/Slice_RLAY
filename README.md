@@ -54,6 +54,10 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
 
 - Built: not yet built. The silkscreen title reads "BREAD Slice /
   4-Channel Relay / SLC_RLAY / G3 r1 11-2026".
+- Assembly: snap the JLC panel's rails off and sand the edge before soldering the
+  hand parts; a break-off tab sits partly in front of D1.
+  Hold J7 while snapping: the other tab sits in front of its mounting pad next
+  to pin 4 (SCL).
 - Tested: none recorded.
 - Known issues: none open. The firmware does not match this board yet
   (see Use).
