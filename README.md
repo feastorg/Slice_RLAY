@@ -181,13 +181,22 @@ disconnect:
 
 ### What may share the board
 
-- **If any channel carries mains, treat all four as mains.** Put no
-  low-voltage circuit on any other channel: between channels there is only basic
-  insulation.
-- **All channels on one phase,** or on the two legs of a 120/240 V supply. Never
-  on two phases of a 230/400 V supply.
+- **If any channel carries mains, treat all four as mains.** Put no 12 V, 24 V
+  (AC or DC), sensor, thermostat or other touchable circuit on any other channel:
+  between channels there is only basic insulation.
+- **One supply for the whole board:** one phase, or the two legs of one 120/240 V
+  supply. Never two phases of 230/400 V, and never two sources, such as the grid
+  and a generator or inverter, on one channel or on two.
+- **Switch the line, never the neutral alone:** a load with only its neutral open
+  is still live. On a 240 V supply with two hot legs, one channel leaves the other
+  leg live.
+- **One line may feed several channels,** but each needs its own fuse. If a
+  channel uses NC at all, its fuse is 3 A or less.
 - **NC and NO of one channel share one supply.** The gap between them, and across
   an open contact, does not separate two circuits.
+- **DC loads: 30 V at most,** 5 A on NO and 3 A on NC.
+- **Do not reverse a capacitor motor with two channels:** its capacitor can put
+  more than 250 V between them.
 - **The relay is not an isolator.** Unplug the mains before you touch the load,
   even with the relay released.
 

@@ -19425,7 +19425,7 @@
 		)
 	)
 	(gr_text "DISCONNECT"
-		(at 185.9 126.8 0)
+		(at 185.4 127.25 0)
 		(layer "F.SilkS")
 		(uuid "571b8896-85fd-4f9e-bbbc-590d5db0afe4")
 		(effects
@@ -19436,7 +19436,7 @@
 		)
 	)
 	(gr_text "BEFORE OPENING"
-		(at 185.9 128.3 0)
+		(at 185.4 128.75 0)
 		(layer "F.SilkS")
 		(uuid "9325b023-b514-4613-ac81-cce637360799")
 		(effects
@@ -19446,7 +19446,7 @@
 			)
 		)
 	)
-	(gr_text "FUSE EACH CHANNEL, 5A MAX"
+	(gr_text "FUSE EACH CHANNEL: NO 5A, NC 3A"
 		(at 178.6 105 90)
 		(layer "F.SilkS")
 		(uuid "a1bd9815-6e9f-4c42-991d-0e28f4b5d03e")
