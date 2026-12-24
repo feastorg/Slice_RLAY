@@ -19205,6 +19205,18 @@
 		(layer "Edge.Cuts")
 		(uuid "4260f0a8-ef1b-41f3-bf98-9e2ac46a984a")
 	)
+	(gr_text "E-STOP CLOSES NC:\nUSE NO TO STOP A LOAD"
+		(at 158.6 45.2 0)
+		(layer "F.SilkS")
+		(uuid "d3e8f699-eabf-598a-90c3-7a822386bc56")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+
 	(gr_text "SYNC"
 		(at 128.6 97.26 -45)
 		(layer "F.SilkS")
@@ -19602,18 +19614,19 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "5V I2C"
-		(at 150.2 138.4 0)
+	(gr_text "5V BUS,\nNOT QWIIC"
+		(at 150.198 131.8 0)
 		(layer "B.SilkS")
-		(uuid "10380cfe-e55d-403a-942c-56768164c67f")
+		(uuid "58099aea-019f-5af6-9014-d09eafe5d7a0")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 1 1)
+				(thickness 0.15)
 			)
-			(justify mirror)
+			(justify bottom mirror)
 		)
 	)
+
 	(segment
 		(start 162.25 117.41)
 		(end 163.55 117.41)
