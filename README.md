@@ -5,7 +5,7 @@ is an Omron G5Q-1 SPDT relay with a 5 VDC coil, driven by a low-side
 N-channel MOSFET from the Nano. The relay's own coil-to-contact
 insulation is the barrier between mains and the rest of the board;
 nothing else on the board is isolated. The bus E-stop cuts every coil
-in hardware.
+in hardware, through one chain: see [Coil drivers and E-stop](#coil-drivers-and-e-stop).
 
 **Board:** S, 70 × 100 mm · **MCU:** Arduino Nano, socketed ·
 **Generation:** G3 · details in [`slice.yaml`](slice.yaml)
@@ -30,7 +30,7 @@ side.
 | J4 | Relay 2: NC / NO / IN | as J3, relay 2 |
 | J5 | Relay 3: NC / NO / IN | as J3, relay 3 |
 | J6 | Relay 4: NC / NO / IN | as J3, relay 4 |
-| J2 | IN, 1–4 | analog inputs F_1–F_4 on pins 1–4 (SELV only) |
+| J2 | 24V MAX, IN, 1–4 | analog inputs F_1–F_4 on pins 1–4 (SELV only, 24 V at most, no ground) |
 | J7 | 5V BUS, NOT QWIIC (back) | pin 1 GND, pin 2 +5V, pin 3 SDA, pin 4 SCL (JST-SH) |
 
 **A stop closes NC.** An e-stop, or lost power, drops every coil, so each NC
@@ -41,8 +41,20 @@ Qwiic: its supply pin is +5V and SDA/SCL swing to 5 V. Plug in only
 5 V I2C devices, or put a level shifter between J7 and a 3.3 V module.
 
 Each analog input runs F_n -> trimmer RV1-RV4 (10 k, the divider) ->
-1 k (R9-R12) -> Nano A0-A3, with a BAT54S at the Nano pin clamping it
-to GND and +5V. Set the trimmer so full scale reads below 5 V.
+10 k (R9-R12) -> Nano A0-A3, with a BAT54S at the Nano pin clamping it
+to GND and +5V.
+
+- **24 V at most on J2.** Turn each trimmer fully clockwise (to GND) before
+  connecting, then set full scale below 5 V at the Nano's pin.
+- **The trimmers follow J2:** the top one is input 4, the bottom one is input 1.
+- **J2 has no ground.** Bring the sensor's 0 V to J7 pin 1 or to the minus of the
+  Loaf's supply. An open input reads 0, like a real zero.
+- **Switch the sensors off with the Loaf.** With a trimmer turned up, 24 V puts up
+  to 2.4 mA per input into an unpowered slice's +5V.
+- **Accuracy:** the 10 k can add up to about 40 mV at the Nano's pin, 8 counts of
+  the ADC, if the clamp and the pin leak as much as their datasheets allow at 25 °C.
+  In a warm case, 55 °C, it can reach about 70 mV, 15 counts, by my estimate.
+  Usually it is far less. A reading settles within one conversion.
 
 ## Nano pin map
 
@@ -60,6 +72,8 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
 
 - Built: not yet built. The silkscreen title reads "BREAD Slice /
   4-Channel Relay / SLC_RLAY / G3 r1 11-2026".
+- Hand parts: A1 (Arduino A000005), D1, J1 (Sullins PPTC101LGBN-RC), J2 (Phoenix
+  1725672), J3-J6, K1-K4 and RV1-RV4 (Bourns 3266W-1-103LF).
 - Assembly: snap the JLC panel's rails off and sand the edge before soldering the
   hand parts; a break-off tab sits partly in front of D1.
   Hold J7 while snapping: the other tab sits in front of its mounting pad next
@@ -68,6 +82,12 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
 - Known issues: none open. The firmware has not run on a board.
 
 ## Use
+
+**Do not plug USB into a Slice that sits in an unpowered Loaf.** USB feeds the
+Nano's +5V. From there current runs back through the buck (L1, then U1's
+internal switch) onto the +12V bus, at about 4 V by calculation. Every Slice in
+the Loaf shares that bus, so one laptop port may try to power them all. Power
+the Loaf first, or take the Slice out.
 
 Firmware: `firmware/rlay_gen1`, a serial sketch that drives the four relays and
 reads the four analog inputs. `firmware/rlay_gen2` is empty. Build the sketch with
@@ -144,6 +164,9 @@ before the release does not count: it answers `ERR: STALE, send it again`.
   low against R16 (10 k) to +5V; with U2 low, Q6 and Q5 are off. With
   JP1 open, E_STOP low or unwired turns every coil off, whatever the
   firmware does.
+- **This is one chain, not two.** If U2 fails with its output high, the hardware
+  stop is lost, and the sketch does not see the stop either, because D2 reads the
+  same output. Do not use it as the only protection of people or of a heater.
 - D2 reads the buffered line (ESTOP_SNS, high = run) through R15. It
   is an input only: do not enable INPUT_PULLUP, and the firmware
   cannot drive the bus line.
