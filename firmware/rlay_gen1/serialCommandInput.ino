@@ -143,10 +143,21 @@ void serialCommandInput()
         // Tokenize
         if (lineBuf[0] == '\0')
             return; // empty line
+        uint8_t words = 0;
+        for (const char *p = lineBuf; *p; p++)
+            if (*p != ' ' && *p != '\t' && (p == lineBuf || p[-1] == ' ' || p[-1] == '\t'))
+                words++;
         char *saveptr = nullptr;
         char *cmd = strtok_r(lineBuf, " \t", &saveptr);
         if (!cmd)
             return;
+
+        const bool alone = equalsToken(cmd, "HELP") || equalsToken(cmd, "PINS");
+        if (words > (alone ? 1 : equalsToken(cmd, "SET") ? 3 : 2))
+        {
+            Serial.println(F("ERR Too many words"));
+            return;
+        }
 
         // HELP
         if (equalsToken(cmd, "HELP"))

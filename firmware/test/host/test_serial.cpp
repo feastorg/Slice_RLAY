@@ -86,7 +86,8 @@ int main()
 
     // Malformed numbers are refused and change nothing.
     for (const char *bad : {"SET 0 ON", "SET 5 ON", "SET 258 ON", "SET 2x ON", "SET 2", "SET 2 ONN", "GET 257", "READ x",
-                            "REF 5x", "REF nan", "REF 0", "REF 51", "STREAM 9", "STREAM 20x", "ON"})
+                            "SET 2 ON x", "SET 2 ON SET 3 ON", "GET 1 2", "HELP me",
+                            "REF 5 5", "STREAM 20 1", "REF 5x", "REF nan", "REF 0", "REF 51", "STREAM 9", "STREAM 20x", "ON"})
         CHECK(send(bad).substr(0, 4) == "ERR ");
     CHECK(relays(1, 0, 0, 0) && g_refVoltage == 5.5f && g_streamIntervalMs == 0);
     // A long line is refused whole: its end is not a command of its own.
