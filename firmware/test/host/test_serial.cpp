@@ -179,6 +179,53 @@ int main()
         run(1);
         CHECK(relays(0, 0, 0, 1));
     }
+    // Of these lines a SET ... OFF still counts. It closes nothing, and no other
+    // line does anything.
+    struct { const char *before, *after, *reply; bool opens; } offs[] = {
+        {"SET 1 O", "FF\n", "OK\r\n", true}, {"set 1 off", "\n", "OK\r\n", true}, {"", "SET 1 OFF\n", "OK\r\n", true},
+        {"SET 2", " OFF\n", "OK\r\n", false}, {"SET 1 OFF", " x\n", "ERR Too many words\r\n", false},
+        {"SET 1 OF", "FSET 1 ON\n", "ERR Too many words\r\n", false}, {"SET 9", " OFF\n", "ERR Bad index\r\n", false},
+        {"SET 1", "\n", "ERR: STALE, send it again\r\n", false}, {"OF", "F\n", "ERR: STALE, send it again\r\n", false},
+        {"STREAM ", "OFF\n", "ERR: STALE, send it again\r\n", false}, {"HE", "LP\n", "ERR: STALE, send it again\r\n", false},
+        {"SET 1 OFF                               ", "                              \n", "ERR: STALE, send it again\r\n", false}};
+    for (const auto &l : offs)
+    {
+        Serial.in = l.before;
+        run(1);
+        hostLevel[2] = LOW;
+        run(50);
+        hostLevel[2] = HIGH;
+        run(24);
+        if (!*l.before)
+            Serial.in = "SET 1 "; // unread when the release is seen
+        run(1);
+        run(20);
+        g_relays[0] = true; // as if something newer closed it, to see what the line does
+        digitalWrite(9, HIGH);
+        Serial.out.clear();
+        Serial.in += *l.before ? l.after : "OFF\n";
+        run(1);
+        CHECK(relays(l.opens ? 0 : 1, 0, 0, 0));
+        CHECK(Serial.out == l.reply);
+        send("SET 1 OFF");
+    }
+
+    // A stop that ends while bytes are still being dropped does not make the
+    // first line after them an old one.
+    Serial.in = std::string(63, 'x');
+    hostLevel[2] = LOW;
+    run(50);
+    hostLevel[2] = HIGH;
+    for (int i = 0; i < 60; i++)
+    {
+        Serial.in += "SET 1 ON\n";
+        run(1);
+    }
+    run(150);
+    CHECK(relays(0, 0, 0, 0));
+    CHECK(send("SET 4 ON") == "OK\r\n");
+    CHECK(relays(0, 0, 0, 1));
+
     // Bytes that still waited in the receive buffer when the stop ended.
     hostLevel[2] = LOW;
     run(1);
