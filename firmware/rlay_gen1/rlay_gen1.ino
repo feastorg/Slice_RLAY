@@ -1,7 +1,7 @@
 /*
   Relay + Analog Input Test
   Control-only via Serial. Non-blocking. Professional split across 3 files.
-  Relays: SW1..SW4 → D6, D9, D10, D11
+  Relays: SW1..SW4 → D9, D8, D7, D6
   Analogs: A_IN1..A_IN4 → A0..A3
   Baud: 115200
 
@@ -18,7 +18,7 @@
 #include <Arduino.h>
 
 // === Pins ===
-const uint8_t RELAY_PINS[4] = {6, 9, 10, 11};    // SW1..SW4
+const uint8_t RELAY_PINS[4] = {9, 8, 7, 6};      // SW1..SW4
 const uint8_t ANALOG_PINS[4] = {A0, A1, A2, A3}; // A_IN1..A_IN4
 
 // === Config ===

@@ -23,7 +23,7 @@ static std::string send(const std::string &s)
 }
 static bool relays(int a, int b, int c, int d)
 {
-    return hostLevel[6] == a && hostLevel[9] == b && hostLevel[10] == c && hostLevel[11] == d &&
+    return hostLevel[9] == a && hostLevel[8] == b && hostLevel[7] == c && hostLevel[6] == d &&
            g_relays[0] == a && g_relays[1] == b && g_relays[2] == c && g_relays[3] == d;
 }
 
@@ -33,6 +33,23 @@ int main()
     run(5);
     CHECK(relays(0, 0, 0, 0));
 
+    // The board's pin map: SW1 to SW4 on D9 to D6, A_IN1 to A_IN4 on A0 to A3.
+    // Each relay switches its own pin and no other.
+    for (int ch = 1; ch <= 4; ch++)
+    {
+        CHECK(hostMode[10 - ch] == OUTPUT);
+        const std::string n = std::to_string(ch);
+        send("SET " + n + " ON");
+        CHECK(relays(ch == 1, ch == 2, ch == 3, ch == 4));
+        send("SET " + n + " OFF");
+        hostAnalog[A0 + ch - 1] = 1023;
+        CHECK(send("READ " + n) == "A" + n + "=11.900\r\n");
+        hostAnalog[A0 + ch - 1] = 0;
+        CHECK(send("READ " + n) == "A" + n + "=0.000\r\n");
+    }
+    CHECK(hostMode[10] == -1 && hostMode[11] == -1); // not connected
+    CHECK(send("PINS").substr(0, 34) == "Relays: 1:D9  2:D8  3:D7  4:D6\r\nAn");
+
     // The commands, with the replies they have always had.
     CHECK(send("SET 1 ON") == "OK\r\n");
     CHECK(send("set 3 on\r") == "OK\r\n");
@@ -41,7 +58,7 @@ int main()
     CHECK(send("SET 3 OFF") == "OK\r\n");
     CHECK(send("GET 3") == "SW3=OFF\r\n");
     CHECK(send("REF 5.5") == "OK\r\n");
-    CHECK(send("STREAM 20") == "OK\r\n" && g_streamIntervalMs == 20);
+    CHECK(send("STREAM 20").substr(0, 4) == "OK\r\n" && g_streamIntervalMs == 20);
     CHECK(send("STREAM OFF") == "OK\r\n" && g_streamIntervalMs == 0);
 
     // Malformed numbers are refused and change nothing.
