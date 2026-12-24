@@ -11,6 +11,20 @@ static char lineBuf[BUF_SZ];
 static size_t lineLen = 0; // stops at BUF_SZ, which marks a line too long
 static const unsigned long RX_IDLE_MS = 100;
 static bool rxOverrun = false; // dropping input until the line is idle
+static uint8_t rxOld = 0;      // unread bytes from before the last e-stop release
+static bool rxStale = false;   // the line in hand has a byte from before it
+
+// A line begun before an e-stop, or while it lasted, must not run after it: a
+// relay may close again only on a new command.
+static void pollStale()
+{
+    static uint8_t stops = 0;
+    if (g_estop.asserted() || g_estop.count() == stops)
+        return;
+    stops = g_estop.count();
+    rxOld = Serial.available();
+    rxStale = lineLen > 0;
+}
 
 static void setRelay(uint8_t idx, bool on)
 {
@@ -67,6 +81,8 @@ static void pollOverrun()
             return;
         rxOverrun = true;
         lineLen = 0;
+        rxOld = 0;
+        rxStale = false;
         allRelaysOff();
         Serial.println(F("ERR: OVERRUN, all relays off"));
         lastRx = millis();
@@ -83,6 +99,7 @@ static void pollOverrun()
 // At most one line per loop pass.
 void serialCommandInput()
 {
+    pollStale();
     pollOverrun();
     if (rxOverrun)
         return;
@@ -90,8 +107,15 @@ void serialCommandInput()
     while (Serial.available())
     {
         char c = (char)Serial.read();
+        if (rxOld)
+        {
+            rxOld--;
+            rxStale = true;
+        }
         if (c == '\r')
             continue;
+        if (c == '\0')
+            lineLen = BUF_SZ; // it would end the line early
         if (c != '\n')
         {
             if (lineLen < BUF_SZ)
@@ -99,6 +123,14 @@ void serialCommandInput()
             continue;
         }
 
+        const bool stale = rxStale && lineLen;
+        rxStale = false;
+        if (stale)
+        {
+            lineLen = 0;
+            Serial.println(F("ERR: STALE, send it again"));
+            return;
+        }
         if (lineLen == BUF_SZ)
         {
             lineLen = 0;

@@ -95,6 +95,10 @@ int main()
     CHECK(send("xSET 2 ON") == "ERR Line too long\r\n");
     CHECK(relays(1, 0, 0, 0));
 
+    // Nor does a zero byte end a line early.
+    CHECK(send(std::string("SET 2 ON\0", 9)) == "ERR Line too long\r\n");
+    CHECK(relays(1, 0, 0, 0));
+
     // Two commands at once are both taken, one per pass.
     Serial.in = "SET 2 ON\nSET 4 ON\n";
     run(1);
@@ -148,5 +152,39 @@ int main()
     CHECK(relays(0, 0, 0, 0));
     CHECK(send("SET 2 ON") == "OK\r\n");
     CHECK(relays(0, 1, 0, 0));
+
+    // A line that was begun before a stop, or during one, does not run after it.
+    // One begun after the release does.
+    struct { const char *before, *during, *after; } split[] = {{"SET 1 O", "", "N\n"}, {"", "SET 1 O", "N\n"}, {"SET 1 ON", "", "\n"}};
+    for (const auto &l : split)
+    {
+        Serial.out.clear();
+        Serial.in = l.before;
+        run(1);
+        hostLevel[2] = LOW;
+        run(50);
+        Serial.in = l.during;
+        run(1);
+        hostLevel[2] = HIGH;
+        run(100);
+        Serial.in = std::string(l.after) + "SET 4 ON\n";
+        run(1);
+        CHECK(relays(0, 0, 0, 0));
+        CHECK(Serial.out == "ERR: ESTOP, all relays off\r\nERR: STALE, send it again\r\n");
+        run(1);
+        CHECK(relays(0, 0, 0, 1));
+    }
+    // Bytes that still waited in the receive buffer when the stop ended.
+    hostLevel[2] = LOW;
+    run(1);
+    hostLevel[2] = HIGH;
+    run(25);
+    Serial.out.clear();
+    Serial.in = "SET 1 ON\nSET 2 O"; // unread when the pass begins that sees the release
+    run(1);
+    Serial.in += "N\nSET 3 ON\n";
+    run(3);
+    CHECK(relays(0, 0, 1, 0));
+    CHECK(Serial.out == "ERR: STALE, send it again\r\nERR: STALE, send it again\r\nOK\r\n");
     return checkReport("test_serial");
 }

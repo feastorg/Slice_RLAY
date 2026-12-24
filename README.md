@@ -94,7 +94,8 @@ that in the bootloader's source and have not tested it.
 E-stop: the sketch reads D2 on every loop pass, with no internal pull-up. The
 hardware releases the relays by itself while the line is LOW; the sketch turns all
 four off too, so none closes again on release. `SET ... ON` answers `ERR: ESTOP`
-until D2 has been HIGH for 25 ms, and each relay then takes a new `SET`.
+until D2 has been HIGH for 25 ms, and each relay then takes a new `SET`. A line begun
+before the release does not count: it answers `ERR: STALE, send it again`.
 
 ### Ratings
 
