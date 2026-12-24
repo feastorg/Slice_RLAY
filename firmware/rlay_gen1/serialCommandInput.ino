@@ -33,15 +33,18 @@ static void setRelay(uint8_t idx, bool on)
         Serial.println(F("ERR Bad index"));
         return;
     }
-    if (on && g_estop.asserted())
-    {
-        Serial.println(F("ERR: ESTOP"));
-        return;
-    }
     const uint8_t i = idx - 1;
-    g_relays[i] = on;
-    digitalWrite(RELAY_PINS[i], on ? HIGH : LOW);
-    Serial.println(F("OK"));
+    // A stop can come after this pass has read the e-stop. With interrupts off
+    // it is either seen here, or opens the relay again as soon as they are on.
+    noInterrupts();
+    const bool stopped = on && (g_estop.asserted() || g_stopEdge);
+    if (!stopped)
+    {
+        g_relays[i] = on;
+        digitalWrite(RELAY_PINS[i], on ? HIGH : LOW);
+    }
+    interrupts();
+    Serial.println(stopped ? F("ERR: ESTOP") : F("OK"));
 }
 
 static bool equalsToken(const char *a, const char *b)

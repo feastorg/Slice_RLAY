@@ -203,5 +203,15 @@ int main()
     run(30);
     CHECK(relays(0, 0, 0, 0));
     CHECK(send("SET 3 ON") == "OK\r\n" && relays(0, 0, 1, 0));
+
+    // A stop that comes while a SET is being handled, after the pass has read the
+    // e-stop: the relay does not close, not even until the next pass.
+    send("SET 3 OFF");
+    Serial.out.clear();
+    hostIsr();
+    setRelay(1, true);
+    CHECK(relays(0, 0, 0, 0) && Serial.out == "ERR: ESTOP\r\n");
+    run(100);
+    CHECK(send("SET 1 ON") == "OK\r\n" && relays(1, 0, 0, 0));
     return checkReport("test_serial");
 }
