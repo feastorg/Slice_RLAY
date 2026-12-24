@@ -53,6 +53,7 @@ to GND and +5V.
   to 2.4 mA per input into an unpowered slice's +5V.
 - **Accuracy:** the 10 k can add up to about 40 mV at the Nano's pin, 8 counts of
   the ADC, if the clamp and the pin leak as much as their datasheets allow at 25 °C.
+  In a warm case, 55 °C, it can reach about 70 mV, 15 counts, by my estimate.
   Usually it is far less. A reading settles within one conversion.
 
 ## Nano pin map
