@@ -3,7 +3,7 @@
 #include <limits.h>
 
 // Uses globals from rlay_gen1.ino:
-// RELAY_PINS, g_relays, g_refVoltage, g_streamIntervalMs
+// RELAY_PINS, g_relays, g_refVoltage, g_streamIntervalMs, g_estop
 
 // === Simple line-buffered parser ===
 static const size_t BUF_SZ = 64;
@@ -17,6 +17,11 @@ static void setRelay(uint8_t idx, bool on)
     if (idx < 1 || idx > 4)
     {
         Serial.println(F("ERR Bad index"));
+        return;
+    }
+    if (on && g_estop.asserted())
+    {
+        Serial.println(F("ERR: ESTOP"));
         return;
     }
     const uint8_t i = idx - 1;
@@ -62,11 +67,7 @@ static void pollOverrun()
             return;
         rxOverrun = true;
         lineLen = 0;
-        for (uint8_t i = 0; i < 4; i++)
-        {
-            g_relays[i] = false;
-            digitalWrite(RELAY_PINS[i], LOW);
-        }
+        allRelaysOff();
         Serial.println(F("ERR: OVERRUN, all relays off"));
         lastRx = millis();
     }

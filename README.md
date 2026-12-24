@@ -59,14 +59,12 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
   Hold J7 while snapping: the other tab sits in front of its mounting pad next
   to pin 4 (SCL).
 - Tested: none recorded.
-- Known issues: none open. The firmware does not read the e-stop yet (see Use).
+- Known issues: none open. The firmware has not run on a board.
 
 ## Use
 
 Firmware: `firmware/rlay_gen1`, a serial sketch that drives the four relays and
-reads the four analog inputs. It does not read the e-stop yet: the hardware
-releases the relays without it, but on release of the e-stop the relays that were
-on close again by themselves. `firmware/rlay_gen2` is empty. Build the sketch with
+reads the four analog inputs. `firmware/rlay_gen2` is empty. Build the sketch with
 `pio run` in `firmware/`; `make -C test/host` there runs its host tests, after
 `pio pkg install`.
 
@@ -84,9 +82,10 @@ Released is the state the relays are in at reset and in an e-stop, so a load has
 be safe in it anyway. A load on NC is on whenever its relay is released, so it also
 runs during an e-stop: never wire a load there that an e-stop has to stop.
 
-Firmware for this board reads the e-stop (D2 on a Nano) with no
-internal pull-up, as [Slice firmware](https://github.com/feastorg/bread-infra/blob/main/spec/slice/firmware.md#e-stop-input)
-requires of a G3 board.
+E-stop: the sketch reads D2 on every loop pass, with no internal pull-up. The
+hardware releases the relays by itself while the line is LOW; the sketch turns all
+four off too, so none closes again on release. `SET ... ON` answers `ERR: ESTOP`
+until D2 has been HIGH for 25 ms, and each relay then takes a new `SET`.
 
 ### Ratings
 

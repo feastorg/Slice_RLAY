@@ -1,5 +1,5 @@
 // The serial commands: what is refused, and a full receive buffer, which
-// releases every relay.
+// releases every relay. Also the e-stop on D2.
 #include <Arduino.h>
 #include "check.h"
 #include "../../rlay_gen1/rlay_gen1.ino"
@@ -29,8 +29,17 @@ static bool relays(int a, int b, int c, int d)
 
 int main()
 {
+    // The e-stop held at power-up: no internal pull-up, and no relay closes.
+    hostMsStep = 1;
     setup();
-    run(5);
+    hostMsStep = 0;
+    CHECK(hostMode[2] == INPUT);
+    CHECK(Serial.out.find("ERR: ESTOP, all relays off\r\n") != std::string::npos);
+    CHECK(send("SET 1 ON") == "ERR: ESTOP\r\n");
+    CHECK(send("SET 1 OFF") == "OK\r\n");
+    CHECK(relays(0, 0, 0, 0));
+    hostLevel[2] = HIGH;
+    run(30);
     CHECK(relays(0, 0, 0, 0));
 
     // The board's pin map: SW1 to SW4 on D9 to D6, A_IN1 to A_IN4 on A0 to A3.
@@ -106,5 +115,24 @@ int main()
     CHECK(relays(0, 0, 0, 0));
     CHECK(send("SET 1 ON") == "OK\r\n");
     CHECK(relays(1, 0, 0, 0));
+
+    // One LOW sample of the e-stop opens every relay. Release closes none; it
+    // takes 25 ms HIGH and a new SET.
+    for (const char *on : {"SET 2 ON", "SET 3 ON", "SET 4 ON"})
+        send(on);
+    CHECK(relays(1, 1, 1, 1));
+    Serial.out.clear();
+    hostLevel[2] = LOW;
+    run(1);
+    CHECK(relays(0, 0, 0, 0));
+    CHECK(Serial.out == "ERR: ESTOP, all relays off\r\n");
+    CHECK(send("SET 2 ON") == "ERR: ESTOP\r\n");
+    hostLevel[2] = HIGH;
+    run(10);
+    CHECK(send("SET 2 ON") == "ERR: ESTOP\r\n");
+    run(100);
+    CHECK(relays(0, 0, 0, 0));
+    CHECK(send("SET 2 ON") == "OK\r\n");
+    CHECK(relays(0, 1, 0, 0));
     return checkReport("test_serial");
 }

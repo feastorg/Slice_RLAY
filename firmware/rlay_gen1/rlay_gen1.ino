@@ -5,6 +5,9 @@
   Analogs: A_IN1..A_IN4 → A0..A3
   Baud: 115200
 
+  E-stop on D2, LOW = stop: all relays off, and none comes back on release
+  until a new SET.
+
   Commands (case-insensitive):
     HELP
     PINS
@@ -16,10 +19,14 @@
 */
 
 #include <Arduino.h>
+#include <bread_slice_core.h>
 
 // === Pins ===
 const uint8_t RELAY_PINS[4] = {9, 8, 7, 6};      // SW1..SW4
 const uint8_t ANALOG_PINS[4] = {A0, A1, A2, A3}; // A_IN1..A_IN4
+
+// No internal pull-up: it would hold an open e-stop line at run
+bsc::EStop g_estop(2, bsc::EStop::NoPullUp);
 
 // === Config ===
 const uint16_t ADC_MAX = 1023;
@@ -41,6 +48,25 @@ void printRead(uint8_t idx); // 1..4
 void printReadAll();
 void printCSVAnalogLine();
 
+void allRelaysOff()
+{
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        g_relays[i] = false;
+        digitalWrite(RELAY_PINS[i], LOW);
+    }
+}
+
+// The hardware cuts the coils by itself. This keeps them from coming back on
+// release.
+void onEstop(bsc::EStop::Event e)
+{
+    if (e != bsc::EStop::Pressed)
+        return;
+    allRelaysOff();
+    Serial.println(F("ERR: ESTOP, all relays off"));
+}
+
 // === Setup ===
 void setup()
 {
@@ -51,6 +77,10 @@ void setup()
         digitalWrite(RELAY_PINS[i], LOW);
         pinMode(ANALOG_PINS[i], INPUT);
     }
+    g_estop.begin();
+    // Sampled through the boot second, so a line held LOW at power-up is
+    // asserted before loop() runs
+    bsc::bootWait(g_estop, 1000, onEstop);
     Serial.println(F("READY"));
     Serial.println(F("Type HELP"));
 }
@@ -58,6 +88,7 @@ void setup()
 // === Loop (non-blocking) ===
 void loop()
 {
+    onEstop(g_estop.poll(millis()));
     serialCommandInput();
 
     if (g_streamIntervalMs > 0)
