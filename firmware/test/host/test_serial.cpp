@@ -1,8 +1,10 @@
 // The serial commands: what is refused, and a full receive buffer, which
 // releases every relay. Also the e-stop on D2 and the
 // watchdog.
+#include <vector> // before the macros of Arduino.h
 #include <Arduino.h>
 #include "check.h"
+#include "late_byte.h"
 #include "../../rlay_gen1/rlay_gen1.ino"
 #include "../../rlay_gen1/serialPrintOutput.ino"
 #include "../../rlay_gen1/serialCommandInput.ino"
@@ -219,11 +221,15 @@ int main()
             run(1);
         }
         Serial.out.clear();
-        run(5000);
+        run(4900);
         CHECK(relays(1, 0, 0, 0) && Serial.out.empty());
+        run(200);
+        CHECK(Serial.out.find(c.reply) == 0); // with nothing behind it
+        if (strstr(c.half, "OFF"))
+            CHECK(relays(0, 0, 0, 0));
         Serial.in = c.rest;
         run(2);
-        CHECK(Serial.out.find(c.reply) == 0 && relays(c.r1, 0, 0, c.r4));
+        CHECK(relays(c.r1, 0, 0, c.r4));
         send("SET 4 OFF");
     }
     send("SET 1 OFF");
@@ -251,6 +257,55 @@ int main()
     }
     CHECK(relays(1, 0, 0, 0));
     send("SET 1 OFF");
+    // A byte that is there when the 5 s end, but not read yet, is not late.
+    Serial.in = "SET 1 O";
+    run(1);
+    hostMs += 5000;
+    CHECK(send("N") == "OK\r\n" && relays(1, 0, 0, 0));
+    lateByte::test(run, [] { return hostLevel[7] == HIGH; }, "SET 3 ON", "\n", "SET 3 ON\n", "SET 1 SET 3 OFF");
+    lateByte::cuts(run, [] { return std::vector<int>(hostLevel + 6, hostLevel + 10); }, {"SET 1 ON", "SET 3 ON", "\tset  4  on "});
+
+    // Each SET ... OFF in a line counts, as when the line end between two was lost, and no
+    // other relay opens.
+    struct { const char *line; int r[4]; } several[] = {
+        {"SET 1 OFFSET 2 OFF", {0, 0, 1, 1}}, {"SET 1 OFF SET 2 OFF", {0, 0, 1, 1}}, {"set 4 off x SET 2 OFF", {1, 0, 1, 0}}, {"SET 3 OFFSET 3 OFF", {1, 1, 0, 1}},
+        {"SET 1 OFFSET 2 ONSET 4 OFF", {0, 1, 1, 0}}, {"SET 1 OFFSET 2 OFFSET 3 OFFSET 4 OFF", {0, 0, 0, 0}}, {"SET 1 OFSET 2 OFF", {1, 0, 1, 1}},
+        {"SET 5 OFFSET 2 OFF", {1, 0, 1, 1}}, {"SET 0 OFFSET 2 OFF", {1, 0, 1, 1}}};
+    for (const auto &s : several)
+    {
+        const auto all = [] {
+            for (const char *on : {"SET 1 ON", "SET 2 ON", "SET 3 ON", "SET 4 ON"})
+                send(on);
+        };
+        all();
+        CHECK(send(s.line) == "OK\r\n" && relays(s.r[0], s.r[1], s.r[2], s.r[3]));
+        // Nothing of a line that is refused, cut or dropped is left for the next one.
+        all();
+        CHECK(send("SET 1 OFF x") == "ERR Too many words\r\n" && relays(1, 1, 1, 1));
+        CHECK(send("SET 2 OFF") == "OK\r\n" && relays(1, 0, 1, 1));
+        Serial.in = "SET 1 OFF x";
+        run(5100);
+        CHECK(send("SET 2 OFF") == "OK\r\n" && relays(1, 0, 1, 1));
+        CHECK(send("SET 1 OFFSET 2 ON") == "ERR Too many words\r\n" && relays(1, 0, 1, 1));
+        Serial.in = "SET 1 OFF x";
+        run(1);
+        Serial.in = std::string(63, 'x');
+        run(150);
+        Serial.in = "SET 1 ON"; // in two pieces, so that no line end has come since
+        run(1);
+        Serial.in = "SET 2 OFF\n";
+        run(1);
+        CHECK(relays(0, 0, 0, 0));
+    }
+    // A relay that is not there is refused as such, and nothing opens.
+    for (const char *on : {"SET 1 ON", "SET 2 ON", "SET 4 ON"})
+        send(on);
+    for (const char *bad : {"SET 5 OFF", "SET 0 OFF", "SET 9 OFF"})
+        CHECK(send(bad) == "ERR Bad index\r\n" && relays(1, 1, 0, 1));
+    CHECK(send("SET 1 SET 5 OFF") == "ERR Too many words\r\n" && relays(1, 1, 0, 1));
+    CHECK(send("SET 1 SET 0 OFF") == "ERR Too many words\r\n" && relays(1, 1, 0, 1));
+    Serial.in = std::string(63, 'x');
+    run(200);
 
     // Of these lines a SET ... OFF still counts. It closes nothing, and no other
     // line does anything.
