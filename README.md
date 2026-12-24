@@ -87,11 +87,9 @@ to GND and +5V.
 
 ## Use
 
-**Do not plug USB into a Slice that sits in an unpowered Loaf.** USB feeds the
-Nano's +5V. From there current runs back through the buck (L1, then U1's
-internal switch) onto the +12V bus, at about 4 V by calculation. Every Slice in
-the Loaf shares that bus, so one laptop port may try to power them all. Power
-the Loaf first, or take the Slice out.
+The 5 V buck starts at about 7.6 V on the bus (8.1 V at most) and stops at about 6.7 V (7.4 V at most), so it
+stays off while only USB feeds the Slice. USB still puts about 4 V on the bus of an unpowered Loaf: do not plug
+USB into a Slice there. Unplug it before you switch the Loaf off: other Slices may lack this protection.
 
 Firmware: `firmware/rlay_gen1`, a serial sketch that drives the four relays and
 reads the four analog inputs. `firmware/rlay_gen2` is empty. It does not answer on the
@@ -113,7 +111,8 @@ until the line has been idle for 100 ms. The lost bytes may have been a
 `SET 1 OFF`, and what is left can join up into a `SET ... ON` that was never sent.
 Released is the state the relays are in at reset and in an e-stop, so a load has to
 be safe in it anyway. A load on NC is on whenever its relay is released, so it also
-runs during an e-stop: never wire a load there that an e-stop has to stop.
+runs during an e-stop, and it switches on when the 12 V dips below about 7.4 V without
+USB: never wire a load there that an e-stop has to stop.
 
 Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs. Its pins then
 float, which releases all four relays, and they stay off until a new `SET`; `REF` and
