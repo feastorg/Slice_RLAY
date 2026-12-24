@@ -1,5 +1,6 @@
 // The serial commands: what is refused, and a full receive buffer, which
-// releases every relay. Also the e-stop on D2.
+// releases every relay. Also the e-stop on D2 and the
+// watchdog.
 #include <Arduino.h>
 #include "check.h"
 #include "../../rlay_gen1/rlay_gen1.ino"
@@ -27,12 +28,25 @@ static bool relays(int a, int b, int c, int d)
            g_relays[0] == a && g_relays[1] == b && g_relays[2] == c && g_relays[3] == d;
 }
 
+static int disables;
+static void onDisable()
+{
+    disables++;
+    CHECK(!hostWdtOn && hostMode[9] == -1); // off, and before anything else in setup()
+}
+
 int main()
 {
+    hostOnWdtDisable = onDisable;
     // The e-stop held at power-up: no internal pull-up, and no relay closes.
     hostMsStep = 1;
     setup();
     hostMsStep = 0;
+    CHECK(disables == 1 && MCUSR == 0);
+    CHECK(hostWdtOn && hostWdtTimeout == WDTO_250MS && hostWdtResets == 0);
+    CHECK(Serial.out.find("\r\nREADY\r\nRelays off. Reset: watchdog\r\nType HELP\r\n") != std::string::npos);
+    run(3);
+    CHECK(hostWdtResets == 3);
     CHECK(hostMode[2] == INPUT);
     CHECK(Serial.out.find("ERR: ESTOP, all relays off\r\n") != std::string::npos);
     CHECK(send("SET 1 ON") == "ERR: ESTOP\r\n");

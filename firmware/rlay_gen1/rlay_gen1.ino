@@ -19,6 +19,7 @@
 */
 
 #include <Arduino.h>
+#include <avr/wdt.h>
 #include <bread_slice_core.h>
 
 // === Pins ===
@@ -68,8 +69,24 @@ void onEstop(bsc::EStop::Event e)
 }
 
 // === Setup ===
+// What reset the Nano, from the flags in MCUSR. optiboot clears them before the
+// sketch starts, so behind it this is usually "unknown".
+const __FlashStringHelper *resetCause(uint8_t flags)
+{
+    if (flags & _BV(WDRF)) return F("watchdog");
+    if (flags & _BV(PORF)) return F("power-on");
+    if (flags & _BV(BORF)) return F("brown-out");
+    if (flags & _BV(EXTRF)) return F("reset pin");
+    return F("unknown");
+}
+
 void setup()
 {
+    // The flag of a watchdog reset keeps the watchdog on, at 16 ms, whatever
+    // wdt_disable() does. Without a bootloader nothing else clears it.
+    const uint8_t resetFlags = MCUSR;
+    MCUSR = 0;
+    wdt_disable();
     Serial.begin(BAUD);
     for (uint8_t i = 0; i < 4; i++)
     {
@@ -81,13 +98,19 @@ void setup()
     // Sampled through the boot second, so a line held LOW at power-up is
     // asserted before loop() runs
     bsc::bootWait(g_estop, 1000, onEstop);
+    Serial.println(); // ends a line that the reset cut short
     Serial.println(F("READY"));
+    Serial.print(F("Relays off. Reset: "));
+    Serial.println(resetCause(resetFlags));
     Serial.println(F("Type HELP"));
+    // The longest loop pass is 7.5 ms in simulation
+    wdt_enable(WDTO_250MS);
 }
 
 // === Loop (non-blocking) ===
 void loop()
 {
+    wdt_reset();
     onEstop(g_estop.poll(millis()));
     serialCommandInput();
 

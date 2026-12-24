@@ -82,6 +82,15 @@ Released is the state the relays are in at reset and in an e-stop, so a load has
 be safe in it anyway. A load on NC is on whenever its relay is released, so it also
 runs during an e-stop: never wire a load there that an e-stop has to stop.
 
+Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs. Its pins then
+float, which releases all four relays, and they stay off until a new `SET`; `REF` and
+`STREAM` go back to their defaults. After each start the sketch prints `READY` and
+what reset the Nano, for example `Relays off. Reset: watchdog`; optiboot hides that
+from the sketch, and it then usually says `unknown`. Recovery works with the "New
+Bootloader" (optiboot) and with no bootloader. With the old one (ATmegaBOOT) the Nano
+may keep resetting before it reaches the sketch, until its power is cycled: I read
+that in the bootloader's source and have not tested it.
+
 E-stop: the sketch reads D2 on every loop pass, with no internal pull-up. The
 hardware releases the relays by itself while the line is LOW; the sketch turns all
 four off too, so none closes again on release. `SET ... ON` answers `ERR: ESTOP`
