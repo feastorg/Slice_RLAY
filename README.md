@@ -67,7 +67,19 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
 Firmware: `firmware/` in this repo, but neither sketch runs this board
 yet. `firmware/rlay_gen1` drives the relays on D6, D9, D10 and D11, an
 older pin map, and does not read the e-stop; `firmware/rlay_gen2` is
-empty. Firmware for this board reads the e-stop (D2 on a Nano) with no
+empty. Build `rlay_gen1` with `pio run` in `firmware/`; `make -C test/host` there
+runs its host tests, after `pio pkg install`.
+
+`rlay_gen1` takes one command per line on serial, 115200 baud; `HELP` lists them.
+Wait for each reply before the next command, otherwise bytes are lost: the
+receive buffer holds 63. When it has been full, the sketch releases all four
+relays, prints `ERR: OVERRUN, all relays off`, and drops everything it receives
+until the line has been idle for 100 ms. The lost bytes may have been a
+`SET 1 OFF`, and what is left can join up into a `SET ... ON` that was never sent.
+Released is the state the relays are in at reset and in an e-stop, so a load has to
+be safe in it anyway: wire one that must keep running without the slice to NC.
+
+Firmware for this board reads the e-stop (D2 on a Nano) with no
 internal pull-up, as [Slice firmware](https://github.com/feastorg/bread-infra/blob/main/spec/slice/firmware.md#e-stop-input)
 requires of a G3 board.
 

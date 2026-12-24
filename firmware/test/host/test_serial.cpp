@@ -1,0 +1,93 @@
+// The serial commands: what is refused, and a full receive buffer, which
+// releases every relay.
+#include <Arduino.h>
+#include "check.h"
+#include "../../rlay_gen1/rlay_gen1.ino"
+#include "../../rlay_gen1/serialPrintOutput.ino"
+#include "../../rlay_gen1/serialCommandInput.ino"
+
+static void run(int ms)
+{
+    while (ms--)
+    {
+        hostMs++;
+        loop();
+    }
+}
+static std::string send(const std::string &s)
+{
+    Serial.out.clear();
+    Serial.in += s + "\n";
+    run(1);
+    return Serial.out;
+}
+static bool relays(int a, int b, int c, int d)
+{
+    return hostLevel[6] == a && hostLevel[9] == b && hostLevel[10] == c && hostLevel[11] == d &&
+           g_relays[0] == a && g_relays[1] == b && g_relays[2] == c && g_relays[3] == d;
+}
+
+int main()
+{
+    setup();
+    run(5);
+    CHECK(relays(0, 0, 0, 0));
+
+    // The commands, with the replies they have always had.
+    CHECK(send("SET 1 ON") == "OK\r\n");
+    CHECK(send("set 3 on\r") == "OK\r\n");
+    CHECK(relays(1, 0, 1, 0));
+    CHECK(send("GET ALL") == "SW1=ON\r\nSW2=OFF\r\nSW3=ON\r\nSW4=OFF\r\n");
+    CHECK(send("SET 3 OFF") == "OK\r\n");
+    CHECK(send("GET 3") == "SW3=OFF\r\n");
+    CHECK(send("REF 5.5") == "OK\r\n");
+    CHECK(send("STREAM 20") == "OK\r\n" && g_streamIntervalMs == 20);
+    CHECK(send("STREAM OFF") == "OK\r\n" && g_streamIntervalMs == 0);
+
+    // Malformed numbers are refused and change nothing.
+    for (const char *bad : {"SET 0 ON", "SET 5 ON", "SET 258 ON", "SET 2x ON", "SET 2", "SET 2 ONN", "GET 257", "READ x",
+                            "REF 5x", "REF nan", "REF 0", "REF 51", "STREAM 9", "STREAM 20x", "ON"})
+        CHECK(send(bad).substr(0, 4) == "ERR ");
+    CHECK(relays(1, 0, 0, 0) && g_refVoltage == 5.5f && g_streamIntervalMs == 0);
+    // A long line is refused whole: its end is not a command of its own.
+    Serial.in = std::string(62, 'x');
+    run(1);
+    CHECK(send("xSET 2 ON") == "ERR Line too long\r\n");
+    CHECK(relays(1, 0, 0, 0));
+
+    // Two commands at once are both taken, one per pass.
+    Serial.in = "SET 2 ON\nSET 4 ON\n";
+    run(1);
+    CHECK(relays(1, 1, 0, 0));
+    run(1);
+    CHECK(relays(1, 1, 0, 1));
+
+    // 62 bytes waiting are safe. 63 fill the buffer, so bytes may be lost: the
+    // relays go off, and nothing in hand or waiting is used.
+    Serial.in = std::string(62, '\n');
+    run(1);
+    CHECK(relays(1, 1, 0, 1));
+    run(62);
+    Serial.in = "SET 3 "; // half a line in hand
+    run(1);
+    Serial.out.clear();
+    Serial.in = "SET 1 ON\n" + std::string(54, '\n');
+    run(1);
+    CHECK(relays(0, 0, 0, 0));
+    CHECK(Serial.out == "ERR: OVERRUN, all relays off\r\n");
+    CHECK(Serial.in.empty());
+    // Nothing is taken until the line has been idle for 100 ms.
+    Serial.out.clear();
+    for (int i = 0; i < 6; i++)
+    {
+        Serial.in = "SET 1 ON\n";
+        run(99);
+    }
+    CHECK(relays(0, 0, 0, 0) && Serial.out.empty());
+    run(2);
+    CHECK(send("ON").substr(0, 4) == "ERR "); // the rest of the half line
+    CHECK(relays(0, 0, 0, 0));
+    CHECK(send("SET 1 ON") == "OK\r\n");
+    CHECK(relays(1, 0, 0, 0));
+    return checkReport("test_serial");
+}

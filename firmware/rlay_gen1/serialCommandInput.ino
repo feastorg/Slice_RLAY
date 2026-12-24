@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include <bsc_parse.h>
+#include <limits.h>
 
 // Uses globals from rlay_gen1.ino:
 // RELAY_PINS, g_relays, g_refVoltage, g_streamIntervalMs
@@ -6,7 +8,9 @@
 // === Simple line-buffered parser ===
 static const size_t BUF_SZ = 64;
 static char lineBuf[BUF_SZ];
-static size_t lineLen = 0;
+static size_t lineLen = 0; // stops at BUF_SZ, which marks a line too long
+static const unsigned long RX_IDLE_MS = 100;
+static bool rxOverrun = false; // dropping input until the line is idle
 
 static void setRelay(uint8_t idx, bool on)
 {
@@ -36,43 +40,93 @@ static bool equalsToken(const char *a, const char *b)
     return *a == '\0' && *b == '\0';
 }
 
+// A relay or channel number, 0 if it is not a number from 1 to 4.
+static uint8_t parseIndex(const char *s)
+{
+    long v;
+    return bsc::parseLong(s, 1, 4, &v) ? (uint8_t)v : 0;
+}
+
+// A full receive buffer may have lost bytes, and what is left can join up into
+// a command that was never sent: SET 1 ON and SET 2 OFF into SET 2 ON. So
+// nothing from before the line has been idle for RX_IDLE_MS is used. The lost
+// bytes may have been a SET ... OFF, so all four relays are released, the state
+// they are in at reset and in an e-stop. The core gives no sign of a loss, but
+// the buffer stays full until it is read, so this runs every pass.
+static void pollOverrun()
+{
+    static unsigned long lastRx = 0;
+    if (!rxOverrun)
+    {
+        if (Serial.available() < SERIAL_RX_BUFFER_SIZE - 1)
+            return;
+        rxOverrun = true;
+        lineLen = 0;
+        for (uint8_t i = 0; i < 4; i++)
+        {
+            g_relays[i] = false;
+            digitalWrite(RELAY_PINS[i], LOW);
+        }
+        Serial.println(F("ERR: OVERRUN, all relays off"));
+        lastRx = millis();
+    }
+    while (Serial.available())
+    {
+        Serial.read();
+        lastRx = millis();
+    }
+    if (millis() - lastRx >= RX_IDLE_MS)
+        rxOverrun = false;
+}
+
+// At most one line per loop pass.
 void serialCommandInput()
 {
+    pollOverrun();
+    if (rxOverrun)
+        return;
+
     while (Serial.available())
     {
         char c = (char)Serial.read();
         if (c == '\r')
             continue;
-        if (c != '\n' && lineLen < (BUF_SZ - 1))
+        if (c != '\n')
         {
-            lineBuf[lineLen++] = c;
+            if (lineLen < BUF_SZ)
+                lineBuf[lineLen++] = c;
             continue;
         }
 
-        // End of line or buffer full
+        if (lineLen == BUF_SZ)
+        {
+            lineLen = 0;
+            Serial.println(F("ERR Line too long"));
+            return;
+        }
         lineBuf[lineLen] = '\0';
         lineLen = 0;
 
         // Tokenize
         if (lineBuf[0] == '\0')
-            continue; // empty line
+            return; // empty line
         char *saveptr = nullptr;
         char *cmd = strtok_r(lineBuf, " \t", &saveptr);
         if (!cmd)
-            continue;
+            return;
 
         // HELP
         if (equalsToken(cmd, "HELP"))
         {
             printHelp();
-            continue;
+            return;
         }
 
         // PINS
         if (equalsToken(cmd, "PINS"))
         {
             printPins();
-            continue;
+            return;
         }
 
         // SET <1-4> <ON|OFF>
@@ -83,9 +137,9 @@ void serialCommandInput()
             if (!tokIdx || !tokVal)
             {
                 Serial.println(F("ERR Usage: SET <1-4> <ON|OFF>"));
-                continue;
+                return;
             }
-            uint8_t idx = (uint8_t)atoi(tokIdx);
+            uint8_t idx = parseIndex(tokIdx);
             if (equalsToken(tokVal, "ON"))
             {
                 setRelay(idx, true);
@@ -98,7 +152,7 @@ void serialCommandInput()
             {
                 Serial.println(F("ERR Use ON|OFF"));
             }
-            continue;
+            return;
         }
 
         // GET <1-4|ALL>
@@ -108,7 +162,7 @@ void serialCommandInput()
             if (!tok)
             {
                 Serial.println(F("ERR Usage: GET <1-4|ALL>"));
-                continue;
+                return;
             }
             if (equalsToken(tok, "ALL"))
             {
@@ -116,10 +170,10 @@ void serialCommandInput()
             }
             else
             {
-                uint8_t idx = (uint8_t)atoi(tok);
+                uint8_t idx = parseIndex(tok);
                 printStatus(idx);
             }
-            continue;
+            return;
         }
 
         // READ <1-4|ALL>
@@ -129,7 +183,7 @@ void serialCommandInput()
             if (!tok)
             {
                 Serial.println(F("ERR Usage: READ <1-4|ALL>"));
-                continue;
+                return;
             }
             if (equalsToken(tok, "ALL"))
             {
@@ -137,10 +191,10 @@ void serialCommandInput()
             }
             else
             {
-                uint8_t idx = (uint8_t)atoi(tok);
+                uint8_t idx = parseIndex(tok);
                 printRead(idx);
             }
-            continue;
+            return;
         }
 
         // REF <volts>
@@ -150,17 +204,17 @@ void serialCommandInput()
             if (!tok)
             {
                 Serial.println(F("ERR Usage: REF <volts>"));
-                continue;
+                return;
             }
-            float v = atof(tok);
-            if (v <= 0.0f || v > 50.0f)
+            float v;
+            if (!bsc::parseFloat(tok, 0.0f, 50.0f, &v) || v == 0.0f)
             {
                 Serial.println(F("ERR Out of range"));
-                continue;
+                return;
             }
             g_refVoltage = v;
             Serial.println(F("OK"));
-            continue;
+            return;
         }
 
         // STREAM <ms|OFF>
@@ -170,7 +224,7 @@ void serialCommandInput()
             if (!tok)
             {
                 Serial.println(F("ERR Usage: STREAM <ms|OFF>"));
-                continue;
+                return;
             }
             if (equalsToken(tok, "OFF"))
             {
@@ -179,20 +233,21 @@ void serialCommandInput()
             }
             else
             {
-                long ms = atol(tok);
-                if (ms < 10)
+                long ms;
+                if (!bsc::parseLong(tok, 10, LONG_MAX, &ms))
                 {
                     Serial.println(F("ERR Min 10ms"));
-                    continue;
+                    return;
                 }
                 g_streamIntervalMs = (unsigned long)ms;
                 Serial.println(F("OK"));
             }
-            continue;
+            return;
         }
 
         // Unknown
         Serial.print(F("ERR Unknown: "));
         Serial.println(cmd);
+        return;
     }
 }
