@@ -36,6 +36,10 @@ side.
 **A stop closes NC.** An e-stop, or lost power, drops every coil, so each NC
 contact closes. Wire anything that must stop to NO.
 
+**Never put line on NO and neutral on NC of the same relay, or the reverse.** An arc
+between the contacts as they change over would short the mains. NO and NC go only to
+loads, or to the same conductor.
+
 J7 is a 4-pin JST-SH with the Qwiic pin order, but it is not 3.3 V
 Qwiic: its supply pin is +5V and SDA/SCL swing to 5 V. Plug in only
 5 V I2C devices, or put a level shifter between J7 and a 3.3 V module.
