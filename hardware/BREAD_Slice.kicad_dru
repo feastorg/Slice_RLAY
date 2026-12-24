@@ -1,22 +1,25 @@
 (version 1)
 
 # Mains spacing for the relay contacts: 250 V working voltage, pollution
-# degree 2, material group III, overvoltage category III. Values from
+# degree 2, material group III, overvoltage category II. Values from
 # IEC 60664-1 as tabulated in TI SLUP421, "Demystifying clearance and
 # creepage distance for high-voltage end equipment" (2024):
-#   slide 15, Table F.1: <= 300 V line-to-neutral, OVC III -> 4.0 kV
-#   slide 16, Table F.2, PD2: 4.0 kV -> 3.0 mm, 6.0 kV -> 5.5 mm;
-#     reinforced insulation takes the next step up (6.0 kV)
+#   slide 15, Table F.1: <= 300 V line-to-neutral, OVC II -> 2.5 kV,
+#     OVC III -> 4.0 kV
+#   slide 16, Table F.2, PD2: 2.5 kV -> 1.5 mm, 4.0 kV -> 3.0 mm,
+#     6.0 kV -> 5.5 mm; reinforced insulation takes the next step up
 #   slide 17, Table F.4, group III, PD2: 1.25 mm at 63 V, 4.0 mm at
 #     400 V (the slide shows no 250 V row); a straight line between
 #     them gives 2.776 mm basic at 250 V, x2 = 5.552 mm (5.55 mm)
 #     reinforced
 # The Mains net class (pattern /Relay*/*) sets 1.5 mm within one
-# channel (functional insulation, a design choice).
+# channel, the basic clearance for category II. The board has 1.611 mm
+# (IN to NO), where category III asks 3.0 mm: hence category II. NC and
+# NO of one channel share one supply.
 
 # Mains to SELV (GND, +5V, the bus, the Nano, J2, the F_n inputs):
-# reinforced. 5.6 mm covers both the 5.5 mm clearance (slide 16) and
-# the 5.55 mm creepage read off slide 17 above.
+# reinforced. 5.6 mm covers the 5.55 mm creepage read off slide 17 above,
+# and the 5.5 mm clearance of category III (3.0 mm for category II).
 (rule "mains to SELV clearance"
 	(condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
 	(constraint clearance (min 5.6mm)))
@@ -37,8 +40,11 @@
 	(condition "A.NetClass == 'Mains' && B.Reference == 'H?'")
 	(constraint hole_clearance (min 8.1mm)))
 
-# Channel to channel: basic, 3.0 mm (Table F.2, 4 kV, PD2). The four
-# channels may sit on different circuits or legs.
+# Channel to channel: 3.0 mm, basic insulation at 250 V (creepage 2.776 mm).
+# As drawn: 3.061 mm, channel 3 IN to channel 4 NC. If any channel carries
+# mains, treat all four as mains: no low-voltage circuit on any other channel.
+# All channels on one phase, or on the two legs of a 120/240 V supply; never
+# on two phases of a 230/400 V supply.
 # The channel 1 rule is shadowed: KiCad applies the later matching
 # rule, so pairs involving channel 1 report under the channel 2-4
 # rules. Every pair is still held at 3.0 mm.

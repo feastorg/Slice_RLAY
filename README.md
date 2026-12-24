@@ -13,7 +13,10 @@ in hardware.
 **Site:** [schematic, board renders, fab outputs and case](https://feastorg.github.io/hardware/Slice_RLAY/)
 
 **Safety:** J3–J6 switch up to 250 VAC, 5 A per channel on NO and 3 A
-on NC (resistive); read [the warnings](#warnings) before wiring.
+on NC (resistive). **Disconnect the mains before you open the case or slide
+its front panel off. The case on the site is not a mains case: do not connect
+mains until the board has a cover that needs a tool.** Read
+[the warnings](#warnings) before wiring.
 
 ## Connections
 
@@ -103,17 +106,19 @@ before the release does not count: it answers `ERR: STALE, send it again`.
 
 ### Ratings
 
-- Contacts: up to 250 VAC (overvoltage category III, pollution
-  degree 2). Per channel, resistive load: 5 A at 250 VAC on NO, 3 A
+- Contacts: up to 250 VAC, overvoltage category II (equipment fed from an
+  outlet), pollution degree 2. Category III asks 3.0 mm between contacts of
+  opposite polarity, and one channel has 1.6 mm. Per channel, resistive load: 5 A at 250 VAC on NO, 3 A
   at 250 VAC on NC (Omron G5Q, Cat. No. J155-E1-14, p.2). Derate for
   inductive and lamp loads per the same datasheet.
 - Terminal blocks J3-J6: Phoenix Contact MKDS 1,5/3-5,08 (1715734);
   terminal rating per Phoenix 1715734 datasheet.
 - Spacing (rules in `hardware/BREAD_Slice.kicad_dru`, with sources):
   5.6 mm from any contact copper to everything else on the board, the
-  board edge and the mounting-hole keep-outs (reinforced); 3.0 mm
-  between channels (basic), so the four channels may sit on different
-  circuits or legs; 1.5 mm within a channel.
+  board edge and the mounting-hole keep-outs (reinforced, also for
+  category III); 3.0 mm between channels (3.06 mm as drawn: basic
+  insulation at 250 V, no more); 1.5 mm within a channel (1.61 mm as drawn).
+  Read [what may share the board](#what-may-share-the-board).
 - Contact tracks: each contact path is two 1.5 mm tracks in parallel,
   one on each copper layer, joined at the relay and terminal pins. On
   1 oz outer copper (IPC-2221B, 6.2, Figure 6-4), 5 A at a 10 C rise
@@ -150,9 +155,10 @@ before the release does not count: it answers `ERR: STALE, send it again`.
 ### Using a relay channel with a heater
 
 Two BREAD slices drive heaters. Slice_HEAT switches DC heaters with
-MOSFETs. Slice_RLHT (G3) switches AC heaters on the board. RLAY and RLHT
-are the only slices that carry mains, and both need the printed mains
-case variant: a tool-secured cover, strain relief and a warning label.
+MOSFETs. Slice_RLHT (G3) switches AC heaters on the board. RLAY, RLHT and
+Slice_VCAC are the only slices that carry mains, and all three need a mains
+case: a cover secured with a tool, strain relief and a warning label. No such
+case exists yet.
 
 An RLAY channel fits in series with a heater as the enable and E-stop
 disconnect:
@@ -163,8 +169,9 @@ disconnect:
   RLAY contact switch the coil of a contactor rated for the heater.
 - The heater switch (an RLHT channel or an external SSR) switches the
   heater under PID. The RLAY contact opens the line when the bus
-  E-stop drops or the firmware releases the channel, and it is the
-  disconnect that still works if the heater switch fails short.
+  E-stop drops or the firmware releases the channel, also when the heater
+  switch has failed short. It stops the heater; it does not make it safe to
+  touch: unplug it first.
 - Switch the line (L), not neutral, and fuse it ahead of the relay.
 - Close the RLAY channel before the heater switch starts and open it
   only after it has stopped, so the relay makes and breaks no load
@@ -172,11 +179,27 @@ disconnect:
 - Give every heater its own thermal cutoff in its power path, and use
   ungrounded-junction thermocouples on a mains heater.
 
+### What may share the board
+
+- **If any channel carries mains, treat all four as mains.** Put no
+  low-voltage circuit on any other channel: between channels there is only basic
+  insulation.
+- **All channels on one phase,** or on the two legs of a 120/240 V supply. Never
+  on two phases of a 230/400 V supply.
+- **NC and NO of one channel share one supply.** The gap between them, and across
+  an open contact, does not separate two circuits.
+- **The relay is not an isolator.** Unplug the mains before you touch the load,
+  even with the relay released.
+
 ### Warnings
 
-- Mains: J3-J6 can carry 250 VAC. Wire them with power off, inside an
-  enclosure, with ferrules, and keep mains wiring away from J2 and the
-  bus side of the board.
+- **The case on the site is not the mains case.** Its front panel slides off by
+  hand. Do not connect mains until a cover secured with a tool exists.
+- **Fuse every channel externally, in the line conductor:** 5 A or less on NO,
+  3 A or less on NC, 250 VAC, breaking 1500 A. The board has no fuse.
+- Mains: J3-J6 can carry 250 VAC. Wire them with the mains disconnected at its
+  source, inside an enclosure, with ferrules, and keep mains wiring away from J2
+  and the bus side of the board. Never re-terminate them in place on a live supply.
 - J2 is SELV only. Never connect it to mains.
 - Mounting screws H3 and H4 sit next to the mains area: use the
   standard slice hardware, and nothing larger than the 5 mm keep-out.
