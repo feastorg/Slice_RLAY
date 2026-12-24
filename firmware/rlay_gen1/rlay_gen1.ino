@@ -68,7 +68,16 @@ void onEstop(bsc::EStop::Event e)
     Serial.println(F("ERR: ESTOP, all relays off"));
 }
 
-// === Setup ===
+// A stop can be shorter than a loop pass. The hardware drops the coils for as
+// long as it lasts, so without this they would close again.
+volatile bool g_stopEdge = false;
+void estopISR()
+{
+    g_stopEdge = true;
+    for (uint8_t i = 0; i < 4; i++)
+        digitalWrite(RELAY_PINS[i], LOW);
+}
+
 // What reset the Nano, from the flags in MCUSR. optiboot clears them before the
 // sketch starts, so behind it this is usually "unknown".
 const __FlashStringHelper *resetCause(uint8_t flags)
@@ -80,6 +89,7 @@ const __FlashStringHelper *resetCause(uint8_t flags)
     return F("unknown");
 }
 
+// === Setup ===
 void setup()
 {
     // The flag of a watchdog reset keeps the watchdog on, at 16 ms, whatever
@@ -98,12 +108,13 @@ void setup()
     // Sampled through the boot second, so a line held LOW at power-up is
     // asserted before loop() runs
     bsc::bootWait(g_estop, 1000, onEstop);
+    attachInterrupt(digitalPinToInterrupt(2), estopISR, FALLING);
     Serial.println(); // ends a line that the reset cut short
     Serial.println(F("READY"));
     Serial.print(F("Relays off. Reset: "));
     Serial.println(resetCause(resetFlags));
     Serial.println(F("Type HELP"));
-    // The longest loop pass is 7.5 ms in simulation
+    // The longest loop pass is 13.6 ms in simulation
     wdt_enable(WDTO_250MS);
 }
 
@@ -111,7 +122,11 @@ void setup()
 void loop()
 {
     wdt_reset();
-    onEstop(g_estop.poll(millis()));
+    noInterrupts();
+    const bool edge = g_stopEdge;
+    g_stopEdge = false;
+    interrupts();
+    onEstop(g_estop.update(edge || digitalRead(2) == LOW, millis()));
     serialCommandInput();
 
     if (g_streamIntervalMs > 0)

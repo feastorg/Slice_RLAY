@@ -91,7 +91,8 @@ Bootloader" (optiboot) and with no bootloader. With the old one (ATmegaBOOT) the
 may keep resetting before it reaches the sketch, until its power is cycled: I read
 that in the bootloader's source and have not tested it.
 
-E-stop: the sketch reads D2 on every loop pass, with no internal pull-up. The
+E-stop: the sketch reads D2 on every loop pass, with no internal pull-up, and an
+interrupt catches a stop shorter than a pass. The
 hardware releases the relays by itself while the line is LOW; the sketch turns all
 four off too, so none closes again on release. `SET ... ON` answers `ERR: ESTOP`
 until D2 has been HIGH for 25 ms, and each relay then takes a new `SET`. A line begun

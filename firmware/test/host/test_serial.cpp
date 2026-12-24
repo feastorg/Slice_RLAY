@@ -39,6 +39,8 @@ int main()
 {
     hostOnWdtDisable = onDisable;
     // The e-stop held at power-up: no internal pull-up, and no relay closes.
+    for (int pin = 6; pin <= 9; pin++)
+        hostLevel[pin] = HIGH;
     hostMsStep = 1;
     setup();
     hostMsStep = 0;
@@ -48,7 +50,9 @@ int main()
     run(3);
     CHECK(hostWdtResets == 3);
     CHECK(hostMode[2] == INPUT);
-    CHECK(Serial.out.find("ERR: ESTOP, all relays off\r\n") != std::string::npos);
+    CHECK(Serial.out.find("ERR: ESTOP, all relays off\r\n") < Serial.out.find("READY")); // in the boot second
+    for (int pin = 6; pin <= 9; pin++)
+        CHECK(hostLevel[pin] == LOW);
     CHECK(send("SET 1 ON") == "ERR: ESTOP\r\n");
     CHECK(send("SET 1 OFF") == "OK\r\n");
     CHECK(relays(0, 0, 0, 0));
@@ -187,5 +191,17 @@ int main()
     run(3);
     CHECK(relays(0, 0, 1, 0));
     CHECK(Serial.out == "ERR: STALE, send it again\r\nERR: STALE, send it again\r\nOK\r\n");
+
+    // A stop shorter than a loop pass: the interrupt opens the relays, and the
+    // next pass holds them open as after any other stop.
+    Serial.out.clear();
+    hostIsr();
+    CHECK(hostLevel[7] == LOW);
+    run(1);
+    CHECK(relays(0, 0, 0, 0) && Serial.out == "ERR: ESTOP, all relays off\r\n");
+    CHECK(send("SET 3 ON") == "ERR: ESTOP\r\n");
+    run(30);
+    CHECK(relays(0, 0, 0, 0));
+    CHECK(send("SET 3 ON") == "OK\r\n" && relays(0, 0, 1, 0));
     return checkReport("test_serial");
 }
