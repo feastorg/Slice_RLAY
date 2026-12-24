@@ -140,6 +140,8 @@ before the release does not count: it answers `ERR: STALE, send it again`.
   inductive and lamp loads per the same datasheet.
 - Terminal blocks J3-J6: Phoenix Contact MKDS 1,5/3-5,08 (1715734);
   terminal rating per Phoenix 1715734 datasheet.
+- The holes of J2 (1.2 mm) and J3-J6 (1.4 mm) are wider than Phoenix asks: JLC's can
+  come out 0.08 mm small. J2's pin size is from KiCad's 3D model, not from Phoenix.
 - Spacing (rules in `hardware/BREAD_Slice.kicad_dru`, with sources):
   5.6 mm from any contact copper to everything else on the board, the
   board edge and the mounting-hole keep-outs (reinforced, also for
