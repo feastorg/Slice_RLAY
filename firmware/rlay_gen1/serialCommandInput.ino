@@ -101,7 +101,9 @@ static void pollOverrun()
     }
 }
 
-// At most one line per loop pass.
+static void refuseStale() { Serial.println(F("ERR: STALE, send it again")); }
+
+// At most one line per loop pass. Of the stale ones only SET <1-4> OFF counts.
 void serialCommandInput()
 {
     pollStale();
@@ -130,16 +132,13 @@ void serialCommandInput()
 
         const bool stale = rxStale && lineLen;
         rxStale = false;
-        if (stale)
-        {
-            lineLen = 0;
-            Serial.println(F("ERR: STALE, send it again"));
-            return;
-        }
         if (lineLen == BUF_SZ)
         {
             lineLen = 0;
-            Serial.println(F("ERR Line too long"));
+            if (stale)
+                refuseStale();
+            else
+                Serial.println(F("ERR Line too long"));
             return;
         }
         lineBuf[lineLen] = '\0';
@@ -157,6 +156,11 @@ void serialCommandInput()
         if (!cmd)
             return;
 
+        if (stale && !equalsToken(cmd, "SET"))
+        {
+            refuseStale();
+            return;
+        }
         const bool alone = equalsToken(cmd, "HELP") || equalsToken(cmd, "PINS");
         if (words > (alone ? 1 : equalsToken(cmd, "SET") ? 3 : 2))
         {
@@ -183,6 +187,11 @@ void serialCommandInput()
         {
             char *tokIdx = strtok_r(nullptr, " \t", &saveptr);
             char *tokVal = strtok_r(nullptr, " \t", &saveptr);
+            if (stale && !(tokVal && equalsToken(tokVal, "OFF")))
+            {
+                refuseStale();
+                return;
+            }
             if (!tokIdx || !tokVal)
             {
                 Serial.println(F("ERR Usage: SET <1-4> <ON|OFF>"));
