@@ -1348,7 +1348,7 @@
 				)
 			)
 		)
-		(property "Value" "1k 0.5W"
+		(property "Value" "10k 1%"
 			(at 119.38 86.36 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1369,7 +1369,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESR18EZPF1001"
+		(property "MPN" "1206W4F1002T5E"
 			(at 119.38 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -1380,7 +1380,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2074262"
+		(property "LCSC" "C17902"
 			(at 119.38 83.82 0)
 			(hide yes)
 			(show_name no)
