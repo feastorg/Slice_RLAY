@@ -28,7 +28,10 @@ side.
 | J5 | Relay 3: NC / NO / IN | as J3, relay 3 |
 | J6 | Relay 4: NC / NO / IN | as J3, relay 4 |
 | J2 | IN, 1–4 | analog inputs F_1–F_4 on pins 1–4 (SELV only) |
-| J7 | 5V I2C | pin 1 GND, pin 2 +5V, pin 3 SDA, pin 4 SCL (JST-SH) |
+| J7 | 5V BUS, NOT QWIIC (back) | pin 1 GND, pin 2 +5V, pin 3 SDA, pin 4 SCL (JST-SH) |
+
+**A stop closes NC.** An e-stop, or lost power, drops every coil, so each NC
+contact closes. Wire anything that must stop to NO.
 
 J7 is a 4-pin JST-SH with the Qwiic pin order, but it is not 3.3 V
 Qwiic: its supply pin is +5V and SDA/SCL swing to 5 V. Plug in only
