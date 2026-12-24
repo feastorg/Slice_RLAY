@@ -111,7 +111,8 @@ until the line has been idle for 100 ms. The lost bytes may have been a
 `SET 1 OFF`, and what is left can join up into a `SET ... ON` that was never sent.
 Released is the state the relays are in at reset and in an e-stop, so a load has to
 be safe in it anyway. A load on NC is on whenever its relay is released, so it also
-runs during an e-stop: never wire a load there that an e-stop has to stop.
+runs during an e-stop, and it switches on when the 12 V dips below about 7.4 V without
+USB: never wire a load there that an e-stop has to stop.
 
 Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs. Its pins then
 float, which releases all four relays, and they stay off until a new `SET`; `REF` and
