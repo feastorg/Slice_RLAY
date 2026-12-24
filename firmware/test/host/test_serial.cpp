@@ -179,6 +179,22 @@ int main()
         run(1);
         CHECK(relays(0, 0, 0, 1));
     }
+    // A stop that ends while bytes are still being dropped does not make the
+    // first line after them an old one.
+    Serial.in = std::string(63, 'x');
+    hostLevel[2] = LOW;
+    run(50);
+    hostLevel[2] = HIGH;
+    for (int i = 0; i < 60; i++)
+    {
+        Serial.in += "SET 1 ON\n";
+        run(1);
+    }
+    run(150);
+    CHECK(relays(0, 0, 0, 0));
+    CHECK(send("SET 4 ON") == "OK\r\n");
+    CHECK(relays(0, 0, 0, 1));
+
     // Bytes that still waited in the receive buffer when the stop ended.
     hostLevel[2] = LOW;
     run(1);

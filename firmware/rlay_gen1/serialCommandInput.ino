@@ -84,7 +84,6 @@ static void pollOverrun()
             return;
         rxOverrun = true;
         lineLen = 0;
-        rxOld = 0;
         rxStale = false;
         allRelaysOff();
         Serial.println(F("ERR: OVERRUN, all relays off"));
@@ -96,7 +95,10 @@ static void pollOverrun()
         lastRx = millis();
     }
     if (millis() - lastRx >= RX_IDLE_MS)
+    {
         rxOverrun = false;
+        rxOld = 0; // those were dropped with the rest
+    }
 }
 
 // At most one line per loop pass.
