@@ -203,6 +203,55 @@ int main()
     send("SET 1 OFF");
     send("SET 4 OFF");
 
+    // Half a line that stops for 5 s is dropped: neither its rest nor a line end runs it.
+    // A SET ... OFF in it counts, also with its rest only.
+    struct { const char *half, *rest, *reply; int r1, r4; } cuts[] = {
+        {"SET 4 ON", "\n", "ERR: line cut", 1, 0}, {"SET 4 O", "N\n", "ERR: line cut", 1, 0}, {"SET 4", "SET 4 ON\n", "ERR: line cut", 1, 1},
+        {"7777777777777777777777777777777777777777777777777777777777777777777777", "SET 4 ON\n", "ERR: line cut", 1, 1}, {"SET 1 OFF", "\n", "OK\r\n", 0, 0},
+        {"SET 4 SET 1 OFF ", "SET 4 ON\n", "OK\r\n", 0, 1}, {"SET 1 O", "FF\n", "ERR: line cut", 0, 0}};
+    for (const auto &c : cuts)
+    {
+        send("SET 1 ON");
+        const std::string half = c.half;
+        for (size_t i = 0; i < half.size(); i += 40)
+        {
+            Serial.in = half.substr(i, 40);
+            run(1);
+        }
+        Serial.out.clear();
+        run(5000);
+        CHECK(relays(1, 0, 0, 0) && Serial.out.empty());
+        Serial.in = c.rest;
+        run(2);
+        CHECK(Serial.out.find(c.reply) == 0 && relays(c.r1, 0, 0, c.r4));
+        send("SET 4 OFF");
+    }
+    send("SET 1 OFF");
+    // What is left of an old line does not make the next one old.
+    Serial.in = "SET 1 O";
+    run(2);
+    hostLevel[2] = LOW;
+    run(5);
+    hostLevel[2] = HIGH;
+    run(5000);
+    Serial.in = "SET 1 ON\n";
+    run(2);
+    CHECK(relays(1, 0, 0, 0));
+    run(6000);
+    CHECK(send("SET 1 OFF") == "OK\r\n"); // nor does a pause between two lines
+    run(6000);
+    CHECK(send("SET 2 ON") == "OK\r\n");
+    send("SET 2 OFF");
+    // One typed slowly counts.
+    for (const char *k : {"SET 1", " ", "O", "N", "\n"})
+    {
+        run(4900);
+        Serial.in = k;
+        run(1);
+    }
+    CHECK(relays(1, 0, 0, 0));
+    send("SET 1 OFF");
+
     // Of these lines a SET ... OFF still counts. It closes nothing, and no other
     // line does anything.
     struct { const char *before, *after, *reply; bool opens; } offs[] = {

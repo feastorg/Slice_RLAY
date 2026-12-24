@@ -114,6 +114,10 @@ be safe in it anyway. A load on NC is on whenever its relay is released, so it a
 runs during an e-stop, and it switches on when the 12 V dips below about 7.4 V without
 USB: never wire a load there that an e-stop has to stop.
 
+A line that stops for 5 s before its end is dropped, and the next byte answers
+`ERR: line cut, send it again`, so half a `SET 3 ON` cannot close a relay later. A
+`SET ... OFF` that waits like that counts when the next byte comes.
+
 Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs. Its pins then
 float, which releases all four relays, and they stay off until a new `SET`; `REF` and
 `STREAM` go back to their defaults. After each start the sketch prints `READY` and

@@ -10,6 +10,7 @@ static const size_t BUF_SZ = 64;
 static char lineBuf[BUF_SZ];
 static size_t lineLen = 0; // stops at BUF_SZ, which marks a line too long
 static const unsigned long RX_IDLE_MS = 100;
+static const unsigned long RX_LINE_MS = 5000; // a line that stops for longer is dropped
 static bool rxOverrun = false; // dropping input until the line is idle
 static uint8_t rxOld = 0;      // unread bytes from before the last e-stop release
 static bool rxStale = false;   // the line in hand has a byte from before it
@@ -101,44 +102,66 @@ static void pollOverrun()
     }
 }
 
+static uint8_t offSeen = 0; // how much of a SET # OFF is at the end of what was read
+
 // Follows every byte of the lines. At the end of one that ends in SET <1-4> OFF it
 // opens that relay, whatever is before it, and returns true: refused behind a cut
 // line, it would leave the relay closed.
 static bool takeOff(char c)
 {
+    static uint8_t idx;
     static const char want[] = "SET # OFF"; // # is the relay, a blank any number of them
-    static uint8_t seen = 0, idx;           // how much of it
     if (c == '\r' || c == '\0')
         return false;
     c = c == '\t' ? ' ' : toupper(c);
-    if (c == '\n' && seen == 9)
+    if (c == '\n' && offSeen == 9)
     {
-        seen = 0;
+        offSeen = 0;
         setRelay(idx, false);
         return true;
     }
-    if (c == ' ' && (seen == 4 || seen == 6 || seen == 9))
+    if (c == ' ' && (offSeen == 4 || offSeen == 6 || offSeen == 9))
         return false;
-    if (seen == 4 && c >= '1' && c <= '4')
+    if (offSeen == 4 && c >= '1' && c <= '4')
     {
         idx = c - '0';
-        seen++;
+        offSeen++;
     }
-    else if (seen < 9 && c == want[seen])
-        seen++;
+    else if (offSeen < 9 && c == want[offSeen])
+        offSeen++;
     else
-        seen = c == 'S';
+        offSeen = c == 'S';
     return false;
 }
 
 static void refuseStale() { Serial.println(F("ERR: STALE, send it again")); }
+
+// Half a line would wait for ever: its rest, or just a line end, would run it hours
+// later. Only an OFF at its end counts, and half an OFF with its rest.
+static bool dropCut()
+{
+    static unsigned long lastByte = 0;
+    if (!Serial.available())
+        return false;
+    const bool cut = lineLen && millis() - lastByte >= RX_LINE_MS;
+    lastByte = millis();
+    if (!cut)
+        return false;
+    lineLen = 0;
+    rxStale = false;
+    if (offSeen == 9)
+        takeOff('\n');
+    else
+        Serial.println(F("ERR: line cut, send it again"));
+    return true;
+}
 
 // At most one line per loop pass. Of the stale ones only SET <1-4> OFF counts.
 void serialCommandInput()
 {
     pollStale();
     pollOverrun();
-    if (rxOverrun)
+    if (rxOverrun || dropCut())
         return;
 
     while (Serial.available())
