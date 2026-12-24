@@ -114,6 +114,10 @@ be safe in it anyway. A load on NC is on whenever its relay is released, so it a
 runs during an e-stop, and it switches on when the 12 V dips below about 7.4 V without
 USB: never wire a load there that an e-stop has to stop.
 
+A line that stops for 5 s before its end is dropped then, with the answer
+`ERR: line cut, send it again`, so half a `SET 3 ON` cannot close a relay later. A
+`SET ... OFF` that waits like that counts then.
+
 Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs. Its pins then
 float, which releases all four relays, and they stay off until a new `SET`; `REF` and
 `STREAM` go back to their defaults. After each start the sketch prints `READY` and
@@ -127,7 +131,9 @@ E-stop: the sketch reads D2 on every loop pass, with no internal pull-up, and an
 interrupt catches a stop shorter than a pass. The
 hardware releases the relays by itself while the line is LOW; the sketch turns all
 four off too, so none closes again on release. A `SET ... OFF` always counts, however
-old it is. `SET ... ON` answers `ERR: ESTOP`
+old it is, and at the end of any line, also behind half a line that was cut:
+`SET 1 SET 2 OFF` opens relay 2. When the line end between two was lost, both count:
+`SET 1 OFFSET 2 OFF` opens relays 1 and 2. `SET ... ON` answers `ERR: ESTOP`
 until D2 has been HIGH for 25 ms, and each relay then takes a new `SET`. A line begun
 before the release does not count: it answers `ERR: STALE, send it again`.
 
