@@ -3966,12 +3966,12 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-4-2.54_1x04_P2.54mm_Horizontal"
+	(footprint "KMLib_Connectors:TerminalBlock_Phoenix_MPT-0,5-4-2.54_1x04_P2.54mm_Horizontal_D1.2mm"
 		(layer "F.Cu")
 		(uuid "15480d42-8cc5-4faa-bcff-1ed2e7c38f69")
 		(at 173 131.22 90)
-		(descr "Terminal Block Phoenix MPT-0,5-4-2.54, 4 pins, pitch 2.54mm, size 10.6x6.2mm, drill diameter 1.1mm, pad diameter 2.2mm, http://www.mouser.com/ds/2/324/ItemDetail_1725672-916605.pdf, script-generated using https://gitlab.com/kicad/libraries/kicad-footprint-generator/-/tree/master/scripts/TerminalBlock_Phoenix")
-		(tags "THT Terminal Block Phoenix MPT-0,5-4-2.54 pitch 2.54mm size 10.6x6.2mm drill 1.1mm pad 2.2mm")
+		(descr "Terminal Block Phoenix MPT-0,5-4-2.54, 4 pins, pitch 2.54mm, size 10.6x6.2mm, drill diameter 1.2mm, pad diameter 2.2mm, http://www.mouser.com/ds/2/324/ItemDetail_1725672-916605.pdf, script-generated using https://gitlab.com/kicad/libraries/kicad-footprint-generator/-/tree/master/scripts/TerminalBlock_Phoenix")
+		(tags "THT Terminal Block Phoenix MPT-0,5-4-2.54 pitch 2.54mm size 10.6x6.2mm drill 1.2mm pad 2.2mm")
 		(property "Reference" "J2"
 			(at -2.95 0 0)
 			(layer "F.SilkS")
@@ -4353,7 +4353,7 @@
 		(pad "1" thru_hole roundrect
 			(at 0 0 90)
 			(size 2.2 2.2)
-			(drill 1.1)
+			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(roundrect_rratio 0.113636)
@@ -4365,7 +4365,7 @@
 		(pad "2" thru_hole circle
 			(at 2.54 0 90)
 			(size 2.2 2.2)
-			(drill 1.1)
+			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/F_2")
@@ -4376,7 +4376,7 @@
 		(pad "3" thru_hole circle
 			(at 5.08 0 90)
 			(size 2.2 2.2)
-			(drill 1.1)
+			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/F_3")
@@ -4387,7 +4387,7 @@
 		(pad "4" thru_hole circle
 			(at 7.62 0 90)
 			(size 2.2 2.2)
-			(drill 1.1)
+			(drill 1.2)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net "/F_4")
