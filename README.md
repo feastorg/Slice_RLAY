@@ -90,7 +90,10 @@ the Loaf shares that bus, so one laptop port may try to power them all. Power
 the Loaf first, or take the Slice out.
 
 Firmware: `firmware/rlay_gen1`, a serial sketch that drives the four relays and
-reads the four analog inputs. `firmware/rlay_gen2` is empty. Build the sketch with
+reads the four analog inputs. `firmware/rlay_gen2` is empty. It does not answer on the
+slot I2C bus, so a Loaf's controller cannot reach it: commands come over the Nano's USB
+only. There is no link timeout. If the computer or its cable fails, the relays stay as
+they are until the e-stop. Build the sketch with
 `pio run` in `firmware/`; `make -C test/host` there runs its host tests, after
 `pio pkg install`.
 
