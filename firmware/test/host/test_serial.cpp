@@ -179,6 +179,30 @@ int main()
         run(1);
         CHECK(relays(0, 0, 0, 1));
     }
+    // A SET ... OFF counts whatever is before it in its line, a cut one or too much, and a
+    // zero byte does not hide it. With more text behind it, it does nothing.
+    struct { std::string off; int r1, r4; } ends[] = {
+        {"SET 1 OFF", 0, 1}, {"set\t4  off \r", 1, 0}, {std::string("SET 1 OFF\0", 10), 0, 1}, {"SET 5 OFF", 1, 1}, {"SET 0 OFF", 1, 1}, {"SET 1 OFF 4", 1, 1},
+        {"SET 1 OFFF", 1, 1}, {"SET 1OFF", 1, 1}, {"SET1 OFF", 1, 1}, {"SET 11 OFF", 1, 1}, {"SET 1 OF", 1, 1}, {"STREAM OFF", 1, 1}, {"OFF", 1, 1}};
+    for (const std::string &cut : {std::string(), std::string("SET 1 "), std::string("SET 1 ON"), std::string("SET 1 O"), std::string("S"), std::string("SE"), std::string("SET "),
+                                   std::string("SET 2"), std::string("SET\0", 4), std::string(63, 'x'), std::string(90, '7')})
+        for (const auto &e : ends)
+        {
+            if (e.off == "OFF" && cut == "SET 1 ")
+                continue; // that is SET 1 OFF
+            send("SET 1 ON");
+            send("SET 4 ON");
+            Serial.in = cut.substr(0, 50);
+            run(1);
+            Serial.in = cut.size() > 50 ? cut.substr(50) : "";
+            run(1);
+            const std::string reply = send(e.off);
+            CHECK(relays(e.r1, 0, 0, e.r4) && (reply == "OK\r\n") == (e.r1 + e.r4 < 2 || (cut.empty() && e.off == "STREAM OFF")));
+            CHECK(send("SET 1 ON") == "OK\r\n" && g_relays[0]); // the next line is a new one
+        }
+    send("SET 1 OFF");
+    send("SET 4 OFF");
+
     // Of these lines a SET ... OFF still counts. It closes nothing, and no other
     // line does anything.
     struct { const char *before, *after, *reply; bool opens; } offs[] = {
@@ -187,7 +211,8 @@ int main()
         {"SET 1 OF", "FSET 1 ON\n", "ERR Too many words\r\n", false}, {"SET 9", " OFF\n", "ERR Bad index\r\n", false},
         {"SET 1", "\n", "ERR: STALE, send it again\r\n", false}, {"OF", "F\n", "ERR: STALE, send it again\r\n", false},
         {"STREAM ", "OFF\n", "ERR: STALE, send it again\r\n", false}, {"HE", "LP\n", "ERR: STALE, send it again\r\n", false},
-        {"SET 1 OFF                               ", "                              \n", "ERR: STALE, send it again\r\n", false}};
+        {"SET 1 OFF                               ", "                              \n", "OK\r\n", true},
+        {"SET 2 ON", "SET 1 OFF\n", "OK\r\n", true}};
     for (const auto &l : offs)
     {
         Serial.in = l.before;
@@ -207,6 +232,7 @@ int main()
         run(1);
         CHECK(relays(l.opens ? 0 : 1, 0, 0, 0));
         CHECK(Serial.out == l.reply);
+        CHECK(send("SET 1 ON") == "OK\r\n"); // the next line is a new one
         send("SET 1 OFF");
     }
 

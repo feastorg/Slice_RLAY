@@ -101,6 +101,36 @@ static void pollOverrun()
     }
 }
 
+// Follows every byte of the lines. At the end of one that ends in SET <1-4> OFF it
+// opens that relay, whatever is before it, and returns true: refused behind a cut
+// line, it would leave the relay closed.
+static bool takeOff(char c)
+{
+    static const char want[] = "SET # OFF"; // # is the relay, a blank any number of them
+    static uint8_t seen = 0, idx;           // how much of it
+    if (c == '\r' || c == '\0')
+        return false;
+    c = c == '\t' ? ' ' : toupper(c);
+    if (c == '\n' && seen == 9)
+    {
+        seen = 0;
+        setRelay(idx, false);
+        return true;
+    }
+    if (c == ' ' && (seen == 4 || seen == 6 || seen == 9))
+        return false;
+    if (seen == 4 && c >= '1' && c <= '4')
+    {
+        idx = c - '0';
+        seen++;
+    }
+    else if (seen < 9 && c == want[seen])
+        seen++;
+    else
+        seen = c == 'S';
+    return false;
+}
+
 static void refuseStale() { Serial.println(F("ERR: STALE, send it again")); }
 
 // At most one line per loop pass. Of the stale ones only SET <1-4> OFF counts.
@@ -118,6 +148,12 @@ void serialCommandInput()
         {
             rxOld--;
             rxStale = true;
+        }
+        if (takeOff(c))
+        {
+            lineLen = 0;
+            rxStale = false;
+            return;
         }
         if (c == '\r')
             continue;

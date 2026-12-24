@@ -127,7 +127,8 @@ E-stop: the sketch reads D2 on every loop pass, with no internal pull-up, and an
 interrupt catches a stop shorter than a pass. The
 hardware releases the relays by itself while the line is LOW; the sketch turns all
 four off too, so none closes again on release. A `SET ... OFF` always counts, however
-old it is. `SET ... ON` answers `ERR: ESTOP`
+old it is, and at the end of any line, also behind half a line that was cut:
+`SET 1 SET 2 OFF` opens relay 2. `SET ... ON` answers `ERR: ESTOP`
 until D2 has been HIGH for 25 ms, and each relay then takes a new `SET`. A line begun
 before the release does not count: it answers `ERR: STALE, send it again`.
 
