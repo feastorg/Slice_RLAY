@@ -62,17 +62,44 @@ to GND and +5V. Set the trimmer so full scale reads below 5 V.
   Hold J7 while snapping: the other tab sits in front of its mounting pad next
   to pin 4 (SCL).
 - Tested: none recorded.
-- Known issues: none open. The firmware does not match this board yet
-  (see Use).
+- Known issues: none open. The firmware has not run on a board.
 
 ## Use
 
-Firmware: `firmware/` in this repo, but neither sketch runs this board
-yet. `firmware/rlay_gen1` drives the relays on D6, D9, D10 and D11, an
-older pin map, and does not read the e-stop; `firmware/rlay_gen2` is
-empty. Firmware for this board reads the e-stop (D2 on a Nano) with no
-internal pull-up, as [Slice firmware](https://github.com/feastorg/bread-infra/blob/main/spec/slice/firmware.md#e-stop-input)
-requires of a G3 board.
+Firmware: `firmware/rlay_gen1`, a serial sketch that drives the four relays and
+reads the four analog inputs. `firmware/rlay_gen2` is empty. Build the sketch with
+`pio run` in `firmware/`; `make -C test/host` there runs its host tests, after
+`pio pkg install`.
+
+Versions of the sketch from before the pin map was corrected switch the wrong
+relays: `SET 1` closed relay 4, `SET 2` closed relay 1, and `SET 3` and `SET 4` did
+nothing.
+
+`rlay_gen1` takes one command per line on serial, 115200 baud; `HELP` lists them.
+Wait for each reply before the next command, otherwise bytes are lost: the
+receive buffer holds 63. When it has been full, the sketch releases all four
+relays, prints `ERR: OVERRUN, all relays off`, and drops everything it receives
+until the line has been idle for 100 ms. The lost bytes may have been a
+`SET 1 OFF`, and what is left can join up into a `SET ... ON` that was never sent.
+Released is the state the relays are in at reset and in an e-stop, so a load has to
+be safe in it anyway. A load on NC is on whenever its relay is released, so it also
+runs during an e-stop: never wire a load there that an e-stop has to stop.
+
+Watchdog: a 250 ms hardware watchdog resets the Nano if the loop hangs. Its pins then
+float, which releases all four relays, and they stay off until a new `SET`; `REF` and
+`STREAM` go back to their defaults. After each start the sketch prints `READY` and
+what reset the Nano, for example `Relays off. Reset: watchdog`; optiboot hides that
+from the sketch, and it then usually says `unknown`. Recovery works with the "New
+Bootloader" (optiboot) and with no bootloader. With the old one (ATmegaBOOT) the Nano
+may keep resetting before it reaches the sketch, until its power is cycled: I read
+that in the bootloader's source and have not tested it.
+
+E-stop: the sketch reads D2 on every loop pass, with no internal pull-up, and an
+interrupt catches a stop shorter than a pass. The
+hardware releases the relays by itself while the line is LOW; the sketch turns all
+four off too, so none closes again on release. `SET ... ON` answers `ERR: ESTOP`
+until D2 has been HIGH for 25 ms, and each relay then takes a new `SET`. A line begun
+before the release does not count: it answers `ERR: STALE, send it again`.
 
 ### Ratings
 

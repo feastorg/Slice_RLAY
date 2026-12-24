@@ -23,7 +23,7 @@ void printHelp()
 
 void printPins()
 {
-    Serial.println(F("Relays: 1:D6  2:D9  3:D10  4:D11"));
+    Serial.println(F("Relays: 1:D9  2:D8  3:D7  4:D6"));
     Serial.println(F("Analogs: 1:A0  2:A1  3:A2   4:A3"));
 }
 
