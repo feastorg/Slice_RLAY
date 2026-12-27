@@ -45,8 +45,9 @@ The board is not built, so nothing has been measured. Values marked "calculated"
 
 5. Nano out, nothing on J2 to J7, the board not in the Loaf. Lay the board on something that does not
    conduct: its back is bare. Bench supply at 12 V, limit 0.1 A, output off: plus to J1 pin 2 or 9 (12V),
-   minus to J1 pin 1, 5 or 10 (GND). Pin 1 is the one at the top, by the gear logo. **Check the polarity
-   twice: nothing protects this board from a reversed supply.**
+   minus to J1 pin 1, 5 or 10 (GND). Pin 3, beside pin 2, is the bus clock: 12 V must not touch it. Pin 1 is
+   the one at the top, by the gear logo. **Check the polarity twice: nothing protects this board from a
+   reversed supply.**
 6. Output on. The supply shows less than 10 mA (calculated), and C6 reads 4.9 to 5.1 V.
    - If it shows 0.1 A, or C6 reads below 4.9 V or above 5.3 V (D1's limit): output off, back to step 1.
    - From 5.1 to 5.3 V: write it down and go on. U1's sheet gives no limit for so small a load.
