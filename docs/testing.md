@@ -79,19 +79,23 @@ Opening the serial port resets the Nano. All relays then release, and REF goes b
     - The wrong relay clicks: the Nano has an old sketch. Switch off, take the Nano out, and repeat step 4.
     - `ERR: ESTOP`: check the chain. `OK` but no click: VCOIL, without the resistor, should read +5V.
 11. All four ON. The Loaf's supply shows about 0.15 A more than before (calculated). VCOIL is within 0.1 V
-    of +5V, and +5V is still 4.9 V or more. If not: switch off, and check Q5 and U1. If so, press the Nano's
-    reset button: all relays open, and stay open after `READY`. If not: do not use this sketch.
-12. The inputs, one at a time. Switch off first. The trimmer is fully clockwise. A 24 V supply, limit 20 mA:
-    minus to the minus of the Loaf's supply, plus to J2 pin 1 (the end marked 1).
+    of +5V, and +5V is still 4.9 V or more.
+    - If not: switch off, and check Q5 and U1.
+    - Then press the Nano's reset button: all relays open, and stay open after `READY`. If one stays closed
+      or closes again: switch off, and do not use this sketch.
+12. The inputs, one at a time. Switch off first. Check that the trimmer is fully clockwise. A 24 V supply,
+    limit 20 mA: minus to the minus of the Loaf's supply, plus to J2 pin 1 (the end marked 1).
     - Switch on, the 24 V last. Measure +5V and send it, for example `REF 5.02`, again after every
       switch-on. `READ 1` shows 0.00 to 0.30 V.
     - Turn RV1 anticlockwise until the end of R9 nearer the USB edge reads 4.5 V. `READ 1` agrees within 0.1
       V, and `READ ALL` shows inputs 2 to 4 near 0. Set the supply to 12 V: 2.25 V, again within 0.1 V. If
       the reading does not follow: switch off, and check the trimmer, resistor and diode.
-    - Turn the trimmer fully clockwise again, then switch off. Repeat at 24 V for pins 2 to 4. Clear J2.
-13. A small load. Switch off. Second supply at 12 V, limit 0.3 A: plus to J3 IN, J3 NO to the 100 Ω, and the
-    100 Ω to minus. Switch on. Relay 1 OFF: 0 A. `SET 1 ON`: 0.11 to 0.13 A (calculated). `SET 1 OFF`: 0 A.
-    If not: check the wiring at IN and NO. Leave the load on for the e-stop steps.
+    - Turn the trimmer fully clockwise again, then switch off. Repeat at 24 V for pins 2 to 4. Then take the
+      wires off J2.
+13. A small load. Switch off. Set the second supply back from 24 V to 12 V, limit 0.3 A, before you connect
+    it: plus to J3 IN, J3 NO to the 100 Ω, and the 100 Ω to minus. Switch on. Relay 1 OFF: 0 A. `SET 1 ON`:
+    0.11 to 0.13 A (calculated). `SET 1 OFF`: 0 A. If not: check the wiring at IN and NO. Leave the load on
+    for the e-stop steps.
 
 ## E-stop
 
@@ -115,12 +119,14 @@ Opening the serial port resets the Nano. All relays then release, and REF goes b
     - Switch on, all four relays ON, then this supply's output on. It shows 5 A. IN to NO, at each block's
       screws: 0.55 V or less (calculated). If more: output off, and check that terminal and relay.
     - One hour, in the case if there is one. Read the tops of K1 to K4, J3 to J6 and U1 after 10, 30 and 60
-      minutes. **Stop at 85 °C**, my own limit: output off, then switch off.
-    - If it stays below: output off, all four OFF, then ON. All four click, and +5V is 4.9 V or more.
-18. Output off, then switch off. The same with NC: J3 IN and NC, J4 IN and NC, J5 IN and NC, J6 IN and NC,
-    limit 3 A. Switch on and leave all relays OFF, then this supply's output on. Ten minutes, then read IN
-    to NC at each block: 0.35 V or less (calculated). If one is higher: check that terminal and relay. In
-    both cases output off, switch off, and take the wires off.
+      minutes. **Stop at 85 °C**, my own limit: output off, then switch off, and do not go on to step 18.
+    - If it stays below: output off, all four OFF, then ON. All four click, and +5V is 4.9 V or more. If one
+      does not click: switch off, and do not use the board.
+18. Output off, then switch off, and let the relays and terminals cool before you touch them. The same with
+    NC: J3 IN and NC, J4 IN and NC, J5 IN and NC, J6 IN and NC, limit 3 A. Switch on and leave all relays
+    OFF, then this supply's output on. Ten minutes, then read IN to NC at each block: 0.35 V or less
+    (calculated). If one is higher: check that terminal and relay. In both cases output off, switch off, and
+    take the wires off.
 
 **A board that passes this page is still not ready for mains.** There is no mains case, and nothing here
 tests the insulation between J3 to J6 and the rest: a meter works at a few volts and does not show a gap
